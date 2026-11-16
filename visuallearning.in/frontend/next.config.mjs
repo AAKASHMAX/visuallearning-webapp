@@ -24,6 +24,10 @@ const nextConfig = {
   // never sees payments originate from the unregistered *.vercel.app URL.
   async redirects() {
     return [
+      // The virtual lab was taken off the site (Nov 2026): old links and bookmarks land on the courses.
+      // Not permanent, so browsers don't remember it if the lab ever comes back.
+      { source: "/courses/virtual-lab", destination: "/courses", permanent: false },
+      { source: "/courses/virtual-lab/:path*", destination: "/courses", permanent: false },
       {
         source: "/:path*",
         has: [{ type: "host", value: "visuallearning-webapp.vercel.app" }],

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, FlaskConical, Globe2, Layers3, Microscope, Play, Presentation, Smartphone, Sparkles, Target } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Globe2, Layers3, Microscope, Play, Presentation, Smartphone, Sparkles, Target } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CellWorld } from "@/components/home/cell-world";
@@ -63,7 +63,6 @@ export default function HomePage() {
         <div className="curriculum-foot"><span>A fresh perspective on your school syllabus.</span><Link href={courseLink}>Explore Class {activeClass} <ArrowRight size={17}/></Link></div>
       </div></section>
       <section className="home-wrap home-section">
-        <div className="lab-feature"><div className="lab-feature-copy"><p className="home-eyebrow">LEARNING, HANDS ON</p><h2>A lab without<br/><em>the lab coat.</em></h2><p>Look closer. Change your perspective. Explore interactive experiments and 3D models that turn “what if?” into “now I get it.”</p><Link href="/courses/virtual-lab" className="home-button home-button-dark">Enter the virtual lab <ArrowUpRight size={18}/></Link><span className="lab-small">Sign in to explore · Access varies by plan</span></div><div className="lab-art"><div className="lab-orbit orbit-one"/><div className="lab-orbit orbit-two"/><div className="lab-center"><FlaskConical size={65} strokeWidth={1}/><div className="lab-liquid"/></div><div className="lab-float lab-float-top"><span className="status-dot"/> TRY. OBSERVE. UNDERSTAND.</div><div className="lab-float lab-float-bottom"><Microscope size={19}/><div><strong>Let curiosity lead.</strong><span>There’s a discovery in every experiment.</span></div></div><span className="lab-dot dot-one"/><span className="lab-dot dot-two"/><span className="lab-dot dot-three"/></div></div>
         <div className="teacher-strip"><span className="teacher-icon"><Presentation size={25}/></span><div><h3>For the minds shaping young minds.</h3><p>Bring your classroom to life with visual notes and ready-to-teach presentations.</p></div><Link href="/courses/teachers">Explore teacher resources <ArrowUpRight size={17}/></Link></div>
       </section>
       <AboutSection />

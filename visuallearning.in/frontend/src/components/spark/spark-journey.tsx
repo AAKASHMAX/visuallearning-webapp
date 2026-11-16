@@ -220,7 +220,6 @@ export function SparkJourney({ fonts }: { fonts: { display: string; mono: string
         <Brand />
         <nav className="sj-nav" aria-label="Main">
           <Link href="/courses">Courses</Link>
-          <Link href="/courses/virtual-lab">Virtual lab</Link>
           <Link href="/pricing">Plans</Link>
           <Link href="/#about">About</Link>
         </nav>
@@ -254,7 +253,6 @@ export function SparkJourney({ fonts }: { fonts: { display: string; mono: string
             <AppDownloadButton className="sj-menu-app" onClick={() => setMenuOpen(false)} />
             {[
               ["/courses", "Courses"],
-              ["/courses/virtual-lab", "Virtual lab"],
               ["/pricing", "Plans"],
               ["/#about", "About"],
             ].map(([href, label]) => (

@@ -17,7 +17,6 @@ import {
   FileCheck,
   FileQuestion,
   FileText,
-  FlaskConical,
   GraduationCap,
   Lock,
   MonitorPlay,
@@ -31,7 +30,7 @@ import { AnimatedChapterCard } from "./animated-chapter-card";
 import { PageLoader } from "@/components/ui/loading";
 
 type Audience = "students" | "teachers";
-type ContentSlug = "animated-videos" | "notes" | "quiz" | "question-bank" | "pyq" | "ppts" | "virtual-lab" | "test-series";
+type ContentSlug = "animated-videos" | "notes" | "quiz" | "question-bank" | "pyq" | "ppts" | "test-series";
 type SubjectKey = "physics" | "chemistry" | "biology";
 type ContentCard = {
   slug: ContentSlug;
@@ -100,7 +99,7 @@ const professionalSubjects = [
     subtitle: "Basic to Advanced",
     icon: Atom,
     accent: "from-blue-500 to-cyan-400",
-    features: ["Animated videos", "PPTs", "Virtual labs", "Test series"],
+    features: ["Animated videos", "PPTs", "Test series"],
   },
   {
     key: "chemistry" as SubjectKey,
@@ -108,7 +107,7 @@ const professionalSubjects = [
     subtitle: "Basic to Advanced",
     icon: Beaker,
     accent: "from-emerald-500 to-teal-400",
-    features: ["Animated videos", "PPTs", "Virtual labs", "Test series"],
+    features: ["Animated videos", "PPTs", "Test series"],
   },
   {
     key: "biology" as SubjectKey,
@@ -116,7 +115,7 @@ const professionalSubjects = [
     subtitle: "Basic",
     icon: Dna,
     accent: "from-rose-500 to-pink-400",
-    features: ["Animated videos", "PPTs", "Virtual labs", "Test series"],
+    features: ["Animated videos", "PPTs", "Test series"],
   },
 ];
 
@@ -179,19 +178,9 @@ const testSeriesCard: ContentCard = {
   comingSoon: true,
 };
 
-const virtualLabCard: ContentCard = {
-  slug: "virtual-lab",
-  title: "Virtual Lab",
-  subtitle: "Interactive experiments and simulations.",
-  icon: FlaskConical,
-  accent: "from-teal-500 to-cyan-400",
-  href: "/courses/virtual-lab",
-  actionLabel: "Open labs",
-};
-
 const teacherContentCards = [baseContentCards[0], pptsCard, baseContentCards[1], baseContentCards[2], pyqCard, testSeriesCard, quizCard];
-const professionalContentCards = [baseContentCards[0], pptsCard, baseContentCards[1], baseContentCards[2], pyqCard, virtualLabCard, testSeriesCard, quizCard];
-const allContentCards = [...baseContentCards, pyqCard, pptsCard, virtualLabCard, testSeriesCard];
+const professionalContentCards = [baseContentCards[0], pptsCard, baseContentCards[1], baseContentCards[2], pyqCard, testSeriesCard, quizCard];
+const allContentCards = [...baseContentCards, pyqCard, pptsCard, testSeriesCard];
 const chapterContentSlugs: ContentSlug[] = ["animated-videos", "notes", "quiz", "question-bank", "pyq", "ppts", "test-series"];
 
 function isTargetClass(name: string) {
@@ -322,9 +311,7 @@ function ResourcePlaceholder({
       </div>
       <h2 className="text-2xl font-black text-heading">{content.title}</h2>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-text-muted">
-        {content.slug === "virtual-lab"
-          ? "Virtual Lab is already available as a separate interactive section."
-          : `${content.title} will appear here as new learning resources become available.`}
+        {`${content.title} will appear here as new learning resources become available.`}
       </p>
       {actionHref && (
         <Link
@@ -697,7 +684,7 @@ export function ProfessionalChaptersPage({ subjectKey, contentSlug }: { subjectK
       ) : isChapterContent(content.slug) ? (
         <ChapterGrid chapters={chapters} contentSlug={content.slug} returnTo={`/courses/professional/${subject.key}/${content.slug}`} />
       ) : (
-        <ResourcePlaceholder content={content} actionHref={content.slug === "virtual-lab" ? "/courses/virtual-lab" : undefined} />
+        <ResourcePlaceholder content={content} />
       )}
     </PageFrame>
   );

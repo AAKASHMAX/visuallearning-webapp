@@ -4,7 +4,7 @@ import { Brand } from "./brand";
 import { APP_PUBLISHED, PLAY_STORE_URL } from "@/lib/app-links";
 
 const groups = [
-  { title: "Keep exploring", links: [{ label: "Our courses", href: "/courses" }, { label: "Try a free demo", href: "/demo" }, { label: "Virtual lab", href: "/courses/virtual-lab" }, { label: "Plans & pricing", href: "/pricing" }] },
+  { title: "Keep exploring", links: [{ label: "Our courses", href: "/courses" }, { label: "Try a free demo", href: "/demo" }, { label: "Plans & pricing", href: "/pricing" }] },
   { title: "Here for you", links: [{ label: "About VisualLearning", href: "/#about" }, { label: "Get in touch", href: "/contact" }, { label: "Share feedback", href: "/feedback" }, { label: "Refer & earn", href: "/affiliate" }] },
 ];
 

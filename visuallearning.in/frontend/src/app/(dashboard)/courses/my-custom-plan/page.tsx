@@ -138,7 +138,7 @@ export default function MyCustomPlan() {
       <div className="mt-20 p-12 rounded-[3rem] bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 flex flex-col md:flex-row items-center justify-between gap-8">
         <div>
           <h3 className="text-2xl font-black text-white mb-2">Want to explore more?</h3>
-          <p className="text-white/50 max-w-md">Upgrade to Elite Learning for full access to all classes, 64+ Virtual Labs, and priority support.</p>
+          <p className="text-white/50 max-w-md">Upgrade to Elite Learning for full access to all classes and priority support.</p>
         </div>
         <Link href="/courses">
           <Button className="bg-white text-black hover:bg-white/90 font-black px-10 py-7 rounded-2xl shadow-2xl">

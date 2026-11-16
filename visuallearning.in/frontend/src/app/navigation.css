@@ -89,11 +89,6 @@
 .vl-side-divider { height: 1px; background: #1a1f4a; margin: 18px 12px 13px; }
 .vl-language-trigger .vl-language-value { font-size: 10px; color: #e2e8f0; flex: 0; }
 .vl-sidebar-bottom { padding: 16px; }
-.vl-side-discover { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; padding: 21px 17px; margin-bottom: 20px; background: #1a1f4a; border: 1px solid #2a3060; border-radius: 18px; color: #e2e8f0; text-decoration: none; }
-.vl-side-discover > svg { color: #94a3b8; }
-.vl-side-discover strong { font-size: 14px; font-weight: 550; letter-spacing: -.3px; line-height: 1.6; }
-.vl-side-discover > span { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; }
-.vl-side-discover:hover { background: #1a1f4a; }
 .vl-logout { color: #94a3b8; }
 .vl-logout:hover { color: #ef4444; background: #1a1f4a; }
 .vl-settings-sublinks { margin: 6px 0 0 15px; padding-left: 6px; border-left: 1px solid #2a3060; }
@@ -206,7 +201,6 @@
   .vl-navbar *, .vl-sidebar *, .vl-footer *, .vl-ui-button { transition: none; }
   .vl-nav-cta:hover { transform: none; }
 }
-
 /* VisualLearning brand: the Physics app's deep-space palette. */
 .vl-navbar {
   --nav-ink: #e2e8f0;
@@ -249,10 +243,6 @@
 .vl-side-link.is-active > svg, .vl-language-trigger .vl-language-value { color: #00d4ff; }
 .vl-side-divider, .vl-settings-sublinks { border-color: #2a3060; }
 .vl-side-divider { background: #2a3060; }
-.vl-side-discover { background: linear-gradient(145deg, #151a3d, #201b43); border-color: #3b3060; color: #e2e8f0; }
-.vl-side-discover > svg { color: #a78bfa; }
-.vl-side-discover > span { color: #00d4ff; }
-.vl-side-discover:hover { background: #1c2252; }
 .vl-logout { color: #94a3b8; }
 .vl-logout:hover { color: #fca5a5; background: rgba(239,68,68,.1); }
 .vl-mobile-panel { background: #0a0e27; border-color: #2a3060; }
@@ -287,7 +277,6 @@
   .vl-brand-mark, .vl-brand-inverse .vl-brand-mark, .vl-navbar.is-home:not(.is-scrolled):not(.is-menu-open) .vl-brand-mark, .vl-brand-logo { width: 34px; height: 34px; }
 }
 @media(max-width:374px) { .vl-brand { font-size: 16px; } }
-
 /* The Android app: a download button in the menus, and the bottom sheet that suggests it on phones. */
 .vl-app-button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 13px; border: 1px solid #00d4ff55; border-radius: 14px; background: linear-gradient(135deg, #00d4ff1a, #7c3aed24); color: #e2e8f0; text-decoration: none; transition: border-color .2s, background .2s; }
 .vl-app-button:hover { border-color: #00d4ff; background: linear-gradient(135deg, #00d4ff2b, #7c3aed33); color: #e2e8f0; }
@@ -300,7 +289,6 @@
 .vl-mobile-app { margin-bottom: 22px; }
 .vl-side-app { margin-bottom: 12px; }
 .vl-side-app > svg:last-child { display: none; }
-
 .vl-app-sheet-backdrop { position: fixed; inset: 0; z-index: 95; display: flex; align-items: flex-end; justify-content: center; background: rgba(5, 8, 21, .55); backdrop-filter: blur(3px); animation: vl-app-fade .25s ease; }
 .vl-app-sheet { outline: none; position: relative; width: 100%; max-width: 440px; padding: 26px 22px calc(18px + env(safe-area-inset-bottom)); border: 1px solid #2a3060; border-bottom: 0; border-radius: 24px 24px 0 0; background: linear-gradient(180deg, #151a3d, #0a0e27); color: #e2e8f0; text-align: center; box-shadow: 0 -12px 40px #05081580; animation: vl-app-rise .32s cubic-bezier(.2, .8, .2, 1); }
 .vl-app-sheet-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #ffffff0f; color: #94a3b8; cursor: pointer; }

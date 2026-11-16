@@ -120,7 +120,7 @@
 .learn-pricing-signup a { display:inline-flex; align-items:center; color:#e2e8f0; gap:3px; font-weight:600; }
 .learn-pricing-footnote { display:flex; justify-content:center; align-items:center; gap:11px; padding-top:34px; font-size:11px; color:var(--learn-muted); }
 .learn-pricing-footnote a { text-decoration:underline; text-underline-offset:3px; color:#e2e8f0; }
-.learn-dashboard-summary { display:grid; grid-template-columns:1fr 1fr 1.25fr; border:1px solid var(--learn-line); border-radius:20px; padding:23px 8px; background:#151a3d; margin-bottom:48px; }
+.learn-dashboard-summary { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--learn-line); border-radius:20px; padding:23px 8px; background:#151a3d; margin-bottom:48px; }
 .learn-dashboard-summary>div,.learn-dashboard-summary>a { display:flex; align-items:center; gap:15px; padding:0 22px; }
 .learn-dashboard-summary>*+* { border-left:1px solid var(--learn-line); }
 .learn-dashboard-summary strong { display:block; font-size:18px; font-weight:600; letter-spacing:-.035em; }
@@ -145,7 +145,7 @@
 .learn-dashboard-empty h3 { font-family:inherit; font-weight:400; font-size:29px; margin:9px 0 10px; letter-spacing:-.025em; }
 .learn-dashboard-empty p { font-size:12px; color:#94a3b8; max-width:490px; line-height:1.8; }
 .learn-inline-actions { display:flex; align-items:center; flex-wrap:wrap; gap:22px; margin-top:22px; }
-.learn-dashboard-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:17px; }
+.learn-dashboard-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; }
 .learn-demo-page { max-width:1200px; padding-top:64px; }
 .learn-demo-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
 .learn-demo-card { display:flex; flex-direction:column; padding:27px; border:1px solid var(--learn-line); border-radius:24px; background:#151a3d; min-width:0; transition:transform .2s,border-color .2s; }
@@ -230,63 +230,11 @@
 .learn-lesson-modal h3 { font-family:inherit; font-weight:400; font-size:25px; }
 .learn-lesson-modal p { font-size:12px; line-height:1.8; }
 .learn-lesson-modal li { font-size:11px; }
-.learn-lab-categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
-.learn-lab-category { background:#151a3d; border:1px solid var(--learn-line); overflow:hidden; border-radius:25px; transition:transform .2s,border-color .2s; }
-.learn-lab-category:hover { transform:translateY(-4px); border-color:#2a3060; }
-.learn-lab-category-art { position:relative; display:flex; align-items:center; justify-content:center; height:205px; background:#1a1f4a; color:#94a3b8; overflow:hidden; }
-.learn-lab-experiment-art { background:#1a1f4a; color:#94a3b8; }
-.learn-lab-category-art>svg { position:relative; z-index:1; }
-.learn-lab-ring { position:absolute; width:230px; height:95px; border:1px solid currentColor; opacity:.2; border-radius:50%; transform:rotate(25deg); }
-.learn-lab-ring.alternate { transform:rotate(-25deg); }
-.learn-lab-count { position:absolute; top:20px; left:22px; font-size:9px; letter-spacing:.13em; font-weight:600; }
-.learn-lab-category-content { padding:28px; }
-.learn-lab-category-content h2 { font-family:inherit; font-weight:400; font-size:29px; line-height:1.2; letter-spacing:-.03em; margin-top:10px; }
-.learn-lab-category-content p { font-size:12px; line-height:1.9; color:var(--learn-muted); margin-top:12px; }
-.learn-device-note { display:flex; align-items:center; gap:13px; padding:18px 22px; margin-top:30px; background:#1a1f4a; border:1px solid #2a3060; border-radius:14px; color:#94a3b8; }
-.learn-device-note svg { flex-shrink:0; }
-.learn-device-note p { font-size:11px; line-height:1.8; }
-.learn-lab-heading-icon { display:flex; align-items:center; justify-content:center; border-radius:25px; background:#1a1f4a; width:92px; height:92px; flex-shrink:0; }
-.learn-lab-heading-icon>svg { width:36px; height:36px; color:#94a3b8; }
-.learn-lab-filter-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; margin-bottom:25px; }
-.learn-lab-filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-.learn-lab-filters button { background:#1a1f4a; color:#94a3b8; border:1px solid transparent; border-radius:30px; padding:10px 15px; font-size:10px; font-weight:550; cursor:pointer; }
-.learn-lab-filters button.is-active { background:#0a0e27; color:#e2e8f0; }
-.learn-lab-filters button:hover:not(.is-active) { border-color:#2a3060; }
-.learn-lab-search { display:flex; align-items:center; gap:10px; border:1px solid #2a3060; border-radius:12px; padding:0 12px; background:#151a3d; color:#94a3b8; max-width:330px; flex:1; min-width:210px; }
-.learn-lab-search input { border:0; outline:none; width:100%; min-width:0; background:transparent; padding:13px 0; font-family:inherit; font-size:11px; color:#e2e8f0; }
-.learn-lab-search input:focus-visible { outline:none; }
-.learn-lab-search:focus-within { outline:2px solid #00d4ff; outline-offset:2px; }
-.learn-lab-search button { display:flex; cursor:pointer; }
-.learn-lab-results { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:19px; font-size:10px; color:#94a3b8; }
-.learn-lab-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:19px; }
-.learn-lab-card { display:flex; flex-direction:column; min-width:0; border:1px solid var(--learn-line); border-radius:20px; background:#151a3d; overflow:hidden; transition:border-color .2s,transform .2s; }
-.learn-lab-card:hover { border-color:#2a3060; transform:translateY(-4px); }
-.learn-lab-thumbnail { display:flex; align-items:center; justify-content:center; position:relative; height:160px; background:#1a1f4a; color:#94a3b8; overflow:hidden; }
-.learn-lab-chemistry { background:#1a1f4a; color:#94a3b8; }
-.learn-lab-physics { background:#1a1f4a; color:#94a3b8; }
-.learn-lab-environment { background:#1a1f4a; color:#94a3b8; }
-.learn-lab-thumbnail img,.learn-lab-thumbnail video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.learn-lab-lock { position:absolute; right:10px; top:10px; z-index:2; display:flex; align-items:center; gap:5px; color:#e2e8f0; background:#0a0e27de; border:1px solid #2a306030; border-radius:20px; padding:5px 8px; font-size:8px; }
-.learn-lab-card-content { padding:20px; display:flex; flex-direction:column; flex:1; }
-.learn-lab-card-content>.learn-step { text-transform:uppercase; font-size:8px; }
-.learn-lab-card-content h2 { font-size:14px; font-weight:550; line-height:1.5; color:#e2e8f0; margin-top:8px; flex:1; }
-.learn-lab-card-content>div { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:18px; margin-top:16px; border-top:1px solid #2a3060; color:#94a3b8; font-size:9px; font-weight:550; }
-.learn-lab-viewer-header { display:flex; align-items:center; justify-content:space-between; gap:24px; padding-bottom:27px; }
-.learn-lab-viewer-header h1 { font-size:28px; font-weight:500; letter-spacing:-.035em; line-height:1.25; margin:7px 0; }
-.learn-lab-viewer-header>.learn-button { flex-shrink:0; }
-.learn-lab-viewer-category { font-size:11px; color:#94a3b8; text-transform:capitalize; }
-.learn-lab-embed { position:relative; overflow:hidden; border-radius:24px; background:#0a0e27; border:1px solid #2a3060; box-shadow:0 12px 45px #00000006; }
-.learn-lab-embed:fullscreen { border-radius:0; border:0; padding-bottom:0!important; }
-.learn-lab-interaction-note { display:flex; justify-content:center; align-items:center; gap:9px; color:#94a3b8; font-size:11px; line-height:1.8; margin-top:19px; text-align:center; }
-.learn-lab-interaction-note>svg { flex-shrink:0; }
-.learn-lab-fullscreen-note { font-size:12px; line-height:1.8; background:#1a1f4a; color:#94a3b8; padding:12px 17px; border-radius:12px; margin-bottom:18px; }
-@media(min-width:1600px) { .learn-lab-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-@media(max-width:1200px) { .learn-lesson-layout { grid-template-columns:minmax(0,1fr) 275px; gap:18px; } .learn-video-thumbnail { width:65px; height:46px; } .learn-lesson-toolbar { align-items:flex-start; flex-direction:column; } .learn-lab-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; } .learn-lab-thumbnail { height:140px; } }
-@media(max-width:1100px) { .learn-lesson-layout { grid-template-columns:1fr; } .learn-lesson-toolbar { align-items:center; flex-direction:row; } .learn-lesson-playlist { margin-top:4px; } .learn-lesson-tabs { max-width:400px; } .learn-lesson-list { max-height:430px; } .learn-video-thumbnail { width:95px; height:58px; } .learn-video-title { font-size:13px; } .learn-lab-category-content h2 { font-size:25px; } }
-@media(max-width:767px) { .learn-lesson-header { padding-bottom:25px; } .learn-lesson-header>.learn-text-link { margin-bottom:23px; } .learn-lesson-header h1 { font-size:30px; } .learn-lesson-layout { gap:21px; } .learn-lesson-toolbar { gap:10px; padding:13px; } .learn-now-playing { font-size:11px; } .learn-lesson-tabs { max-width:none; } .learn-lesson-list { max-height:none; } .learn-lab-categories { grid-template-columns:1fr; gap:21px; } .learn-lab-category-art { height:190px; } .learn-lab-category-content { padding:25px; } .learn-lab-category-content h2 { font-size:29px; } .learn-lab-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .learn-lab-card-content { padding:16px; } .learn-lab-card-content h2 { font-size:12px; } .learn-lab-filter-bar { flex-direction:column; align-items:stretch; gap:17px; } .learn-lab-search { max-width:none; } .learn-lab-heading-icon { display:none; } .learn-lab-filters button { font-size:9px; padding:9px 12px; } .learn-lab-results { font-size:9px; } .learn-lab-thumbnail { height:140px; } .learn-lab-viewer-header { flex-wrap:wrap; gap:19px; } .learn-lab-viewer-header h1 { font-size:25px; } .learn-lab-viewer-header>.learn-button { margin-left:45px; min-height:37px; padding:9px 13px; font-size:11px; } .learn-lab-embed { border-radius:17px; } .learn-device-note { align-items:flex-start; padding:17px; } .learn-device-note>svg { margin-top:1px; } }
-@media(max-width:430px) { .learn-lab-grid { gap:11px; } .learn-lab-card-content { padding:14px; } .learn-lab-card-content h2 { font-size:11px; } .learn-lab-thumbnail { height:113px; } .learn-lab-card-content>div { font-size:8px; } .learn-lab-filters { gap:5px; } .learn-lab-filters button { padding:8px 10px; } .learn-lesson-toolbar { align-items:flex-start; flex-direction:column; } .learn-locked-video>div { width:35px; height:35px; margin-bottom:8px; } .learn-locked-video>div>svg { width:22px; height:22px; } .learn-locked-video>p { font-size:10px; } .learn-locked-video>button { margin-top:10px; } }
+@media(max-width:1200px) { .learn-lesson-layout { grid-template-columns:minmax(0,1fr) 275px; gap:18px; } .learn-video-thumbnail { width:65px; height:46px; } .learn-lesson-toolbar { align-items:flex-start; flex-direction:column; }   }
+@media(max-width:1100px) { .learn-lesson-layout { grid-template-columns:1fr; } .learn-lesson-toolbar { align-items:center; flex-direction:row; } .learn-lesson-playlist { margin-top:4px; } .learn-lesson-tabs { max-width:400px; } .learn-lesson-list { max-height:430px; } .learn-video-thumbnail { width:95px; height:58px; } .learn-video-title { font-size:13px; }  }
+@media(max-width:767px) { .learn-lesson-header { padding-bottom:25px; } .learn-lesson-header>.learn-text-link { margin-bottom:23px; } .learn-lesson-header h1 { font-size:30px; } .learn-lesson-layout { gap:21px; } .learn-lesson-toolbar { gap:10px; padding:13px; } .learn-now-playing { font-size:11px; } .learn-lesson-tabs { max-width:none; } .learn-lesson-list { max-height:none; }                    }
+@media(max-width:430px) {        .learn-lesson-toolbar { align-items:flex-start; flex-direction:column; } .learn-locked-video>div { width:35px; height:35px; margin-bottom:8px; } .learn-locked-video>div>svg { width:22px; height:22px; } .learn-locked-video>p { font-size:10px; } .learn-locked-video>button { margin-top:10px; } }
 @media(prefers-reduced-motion:reduce) { .learning-page * { animation:none!important; transition:none!important; } }
-
 /* PhysicsLab chapter cards: same numbered badge, glowing mini-scene, and title layout. */
 .learning-page { --learn-ink:#e2e8f0; --learn-muted:#94a3b8; --learn-line:#2a3060; --learn-accent:#00d4ff; }
 .learn-page-header h1,.learn-page-header h1 em { color:#ffffff; font-weight:700; font-style:normal; }
@@ -320,12 +268,8 @@
 .learn-demo-featured { background:linear-gradient(145deg,#1a1f4a,#151a3d); border-color:#3b4280; }
 .learn-demo-featured .learn-demo-art>svg { color:#00d4ff; background:transparent; }
 .learn-demo-orbit { border-color:#00d4ff40; }
-.learn-lab-category-art,.learn-lab-thumbnail { background:linear-gradient(135deg,#1a1f4a,#151a3d); color:#00d4ff; }
-.learn-lab-experiment-art,.learn-lab-chemistry { color:#a78bfa; }
-.learn-lab-environment { color:#f59e0b; }
-.learn-lab-filters button.is-active,.learn-lesson-tabs>button.is-active { background:#00d4ff; color:#050815; }
+.learn-lesson-tabs>button.is-active { background:#00d4ff; color:#050815; }
 .learn-lesson-tabs>button.is-active>span { background:#05081515; color:#050815; }
-.learn-lab-lock { background:#050815df; color:#e2e8f0; border-color:#00d4ff30; }
 .learn-video-row.is-active { border-color:#00d4ff70; background:#00d4ff0c; }
 .learn-video-row.is-active .learn-video-title { color:#5ce1ff; }
 .learn-video-play-icon,.learn-video-free { background:#00d4ff; color:#050815; }

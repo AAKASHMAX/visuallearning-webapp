@@ -228,7 +228,7 @@ const getCourseTheme = (courseId: string) => {
   const isElite = courseId === "elite-learning";
   
   return {
-    subtitle: "Understand core concepts, simulate real-world phenomena with Virtual Labs, and master problem-solving - Your Next Step in Visual Learning.",
+    subtitle: "Understand core concepts, see them in 3D animation, and master problem-solving - Your Next Step in Visual Learning.",
     badge: "Bestseller",
     rating: "4.8",
     ratingsCount: "2,451",
@@ -259,7 +259,6 @@ const getCourseTheme = (courseId: string) => {
       { text: "Get email support within 24 hours", icon: "Mail" },
     ] : [
       { text: "Complete Physics, Chemistry & Biology for Class 9-12", icon: "Crown" },
-      { text: "Access 64+ Virtual Labs with 3D simulations", icon: "Beaker" },
       { text: "Interactive 3D Visual Learning tools", icon: "Eye" },
       { text: "Board exam practice with past papers", icon: "FileText" },
       { text: "Notes, formula sheets & revision material", icon: "BookOpen" },
