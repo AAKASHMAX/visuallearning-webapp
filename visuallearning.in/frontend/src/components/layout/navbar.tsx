@@ -9,7 +9,7 @@ import api from "@/lib/api";
 import { AppDownloadButton } from "./app-download";
 import { Brand } from "./brand";
 import { LanguagePicker } from "./language-picker";
-import { adminLinks, isNavigationActive, learningLinks, publicLinks, settingsLinks } from "./navigation-links";
+import { adminLinks, homeLink, isNavigationActive, learningLinks, publicLinks, settingsLinks } from "./navigation-links";
 
 interface NotificationItem {
   id: string;
@@ -71,7 +71,8 @@ export function Navbar() {
     document.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = previousOverflow; document.removeEventListener("keydown", onKey); };
   }, [menuOpen]);
-  const mobileLinks = onAdminPage && isAdmin ? adminLinks : learningLinks;
+  // The phone menu of a signed-in student starts with the homepage too (the desktop pill already has it).
+  const mobileLinks = onAdminPage && isAdmin ? adminLinks : [homeLink, ...learningLinks];
 
   return <header className={`vl-navbar${pathname === "/" ? " is-home" : ""}${scrolled ? " is-scrolled" : ""}${menuOpen ? " is-menu-open" : ""}`}>
     <nav className="vl-navbar-inner" aria-label="Main navigation">

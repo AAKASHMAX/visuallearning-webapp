@@ -1,6 +1,9 @@
-import { BarChart3, Bell, BookOpen, CreditCard, FolderOpen, Gift, Globe, LayoutDashboard, Library, MapPin, Megaphone, MessageSquare, MessageSquareText, Phone, Send, Ticket, User, Users } from "lucide-react";
+import { BarChart3, Bell, BookOpen, CreditCard, FolderOpen, Gift, Globe, Home, LayoutDashboard, Library, MapPin, Megaphone, MessageSquare, MessageSquareText, Phone, Send, Ticket, User, Users } from "lucide-react";
 
+// The website's homepage, first in the menus so every page has a way back to it.
+export const homeLink = { href: "/", label: "Home", icon: Home };
 export const publicLinks = [
+  { href: homeLink.href, label: homeLink.label },
   { href: "/courses", label: "Courses" },
   { href: "/demo", label: "Explore demos" },
   { href: "/pricing", label: "Pricing" },

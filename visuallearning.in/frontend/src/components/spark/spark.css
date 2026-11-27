@@ -52,6 +52,8 @@
 .sj-nav { display: flex; gap: 26px; margin-left: 18px; }
 .sj-nav a, .sj-login { color: var(--sj-muted); font-size: 13.5px; font-weight: 500; text-decoration: none; transition: color 0.2s; }
 .sj-nav a:hover, .sj-login:hover { color: var(--sj-ink); }
+/* This page is the homepage: its "Home" link shows as the current one. */
+.sj-nav a[aria-current="page"] { color: var(--sj-ink); }
 .sj-header-actions { display: flex; align-items: center; gap: 18px; margin-left: auto; }
 
 /* The menu for phones and tablets, where the header links are hidden. */
