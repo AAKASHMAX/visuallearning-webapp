@@ -310,3 +310,17 @@
 @media(max-width:767px) { .physics-chapter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .physics-chapter-card { padding:18px 14px; } .physics-chapter-visual { height:112px; } .physics-chapter-card h3 { font-size:12px; } .physics-chapter-count { font-size:10px; } .physics-chapter-number { top:8px; left:8px; width:25px; height:25px; font-size:10px; } }
 @media(max-width:380px) { .physics-chapter-grid { gap:10px; } .physics-chapter-card { padding:18px 10px; } .physics-chapter-visual { height:100px; min-height:100px; } }
 @media(prefers-reduced-motion:reduce) { .physics-chapter-card * { animation:none!important; transition:none!important; } .physics-chapter-card:hover { transform:none; } }
+
+/* Competitive exams row on the course page: two wide cards above the classes, each in its exam's colour
+   (--exam-accent: JEE amber, NEET green), with the class cards' orbit art scaled to the wider card. */
+.learn-exam-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; }
+.learn-exam-card .learn-class-art { color:var(--exam-accent,#00d4ff); background:linear-gradient(135deg,#1a1f4a,#141937); }
+.learn-exam-card .learn-orbit { right:10px; top:24px; width:182px; height:112px; }
+.learn-exam-card .learn-orbit-core { right:90px; top:69px; }
+.learn-exam-card:hover .learn-orbit-core { box-shadow:0 0 0 9px color-mix(in srgb,var(--exam-accent,#00d4ff) 30%,transparent); }
+.learn-exam-full { position:absolute; left:22px; top:20px; max-width:52%; color:#94a3b8; font-size:10px; font-weight:600; line-height:1.55; letter-spacing:.1em; text-transform:uppercase; }
+.learn-exam-mark { letter-spacing:-.04em; }
+.learn-exam-card .learn-arrow-circle { color:var(--exam-accent,#00d4ff); border-color:color-mix(in srgb,var(--exam-accent,#00d4ff) 35%,transparent); }
+.learn-exam-card:hover .learn-arrow-circle { background:var(--exam-accent,#00d4ff); color:#050815; }
+@media(max-width:1200px) { .learn-exam-grid { gap:12px; } }
+@media(max-width:600px) { .learn-exam-grid { grid-template-columns:1fr; gap:15px; } .learn-exam-card .learn-orbit { right:-6px; width:150px; height:92px; } .learn-exam-card .learn-orbit-core { right:58px; top:59px; } }

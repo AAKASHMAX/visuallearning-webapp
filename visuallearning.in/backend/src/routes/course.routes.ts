@@ -6,6 +6,7 @@ import {
   getSubjectContentCounts, getBoardPapers, getCourseBySlug, getSubjectPricing, getCourses,
   requestNoteDownload, sendNoteDownload,
 } from "../controllers/course.controller";
+import { getExam, getExams } from "../controllers/exam.controller";
 
 const router = Router();
 
@@ -21,6 +22,9 @@ const optionalAuth = (req: any, res: any, next: any) => {
 router.get("/list", getCourses);
 router.get("/classes", getClasses);
 router.get("/classes/:id/subjects", getSubjects);
+// Competitive exams (JEE Main, NEET): the syllabus mapped onto the Class 11/12 chapters.
+router.get("/exams", getExams);
+router.get("/exams/:slug", getExam);
 router.get("/subjects/:id/chapters", getChapters);
 router.get("/subjects/:id/content-counts", getSubjectContentCounts);
 router.get("/subjects/:id/board-papers", optionalAuth, getBoardPapers);

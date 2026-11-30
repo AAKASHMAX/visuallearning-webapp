@@ -24,6 +24,36 @@ function isRealVideo(v: { type: string; youtubeVideoId: string | null; vimeoVide
   return animatedHasVimeo(v);
 }
 
+// Per-chapter content counts by type, so the chapter lists can flag empty chapters as
+// "Coming Soon" (used by the class and the exam chapter lists). One video fetch; animation
+// counts require a real Vimeo source, lecture counts accept YouTube. Empty `in: []` returns nothing.
+export async function chapterContentCounts(chapterIds: string[]) {
+  const [videoRows, noteRows] = await Promise.all([
+    prisma.video.findMany({ where: { chapterId: { in: chapterIds } }, select: { chapterId: true, type: true, youtubeVideoId: true, vimeoVideoId: true } }),
+    prisma.note.findMany({ where: { chapterId: { in: chapterIds } }, select: { chapterId: true, title: true } }),
+  ]);
+  const vMap = new Map<string, { animation: number; lecture: number }>();
+  const nMap = new Map<string, { notes: number; ncert: number; pyq: number; important: number }>();
+  for (const cid of chapterIds) {
+    vMap.set(cid, { animation: 0, lecture: 0 });
+    nMap.set(cid, { notes: 0, ncert: 0, pyq: 0, important: 0 });
+  }
+  for (const v of videoRows) {
+    const e = vMap.get(v.chapterId)!;
+    if (v.type === "LECTURE_VIDEO") { if (isRealVideo(v)) e.lecture++; }
+    else if (animatedHasVimeo(v)) e.animation++;
+  }
+  for (const n of noteRows) {
+    const t = (n.title || "").toLowerCase();
+    const e = nMap.get(n.chapterId)!;
+    if (t.includes("ncert")) e.ncert++;
+    else if (/pyq|previous year|board paper/.test(t)) e.pyq++;
+    else if (t.includes("important")) e.important++;
+    else e.notes++;
+  }
+  return { vMap, nMap };
+}
+
 export async function getClasses(_req: Request, res: Response) {
   try {
     const cached = cacheGet("classes");
@@ -96,33 +126,7 @@ export async function getChapters(req: Request, res: Response) {
       },
     });
 
-    // Per-chapter content counts by type, so the UI can flag empty chapters as
-    // "Coming Soon". One video fetch; animation counts require a real Vimeo
-    // source, lecture counts accept YouTube. Empty `in: []` returns nothing.
-    const chapterIds = chapters.map((ch) => ch.id);
-    const [videoRows, noteRows] = await Promise.all([
-      prisma.video.findMany({ where: { chapterId: { in: chapterIds } }, select: { chapterId: true, type: true, youtubeVideoId: true, vimeoVideoId: true } }),
-      prisma.note.findMany({ where: { chapterId: { in: chapterIds } }, select: { chapterId: true, title: true } }),
-    ]);
-    const vMap = new Map<string, { animation: number; lecture: number }>();
-    const nMap = new Map<string, { notes: number; ncert: number; pyq: number; important: number }>();
-    for (const cid of chapterIds) {
-      vMap.set(cid, { animation: 0, lecture: 0 });
-      nMap.set(cid, { notes: 0, ncert: 0, pyq: 0, important: 0 });
-    }
-    for (const v of videoRows) {
-      const e = vMap.get(v.chapterId)!;
-      if (v.type === "LECTURE_VIDEO") { if (isRealVideo(v)) e.lecture++; }
-      else if (animatedHasVimeo(v)) e.animation++;
-    }
-    for (const n of noteRows) {
-      const t = (n.title || "").toLowerCase();
-      const e = nMap.get(n.chapterId)!;
-      if (t.includes("ncert")) e.ncert++;
-      else if (/pyq|previous year|board paper/.test(t)) e.pyq++;
-      else if (t.includes("important")) e.important++;
-      else e.notes++;
-    }
+    const { vMap, nMap } = await chapterContentCounts(chapters.map((ch) => ch.id));
 
     let chaptersWithCounts = chapters.map((ch: any) => ({
       ...ch,

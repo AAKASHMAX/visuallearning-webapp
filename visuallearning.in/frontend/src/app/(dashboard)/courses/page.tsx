@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, Sparkles } from "lucide-react";
 import { DownloadAppBanner } from "@/components/home/download-app-banner";
 import { ContentArt } from "@/components/courses/course-art";
+import { examLook, type ExamSummary } from "@/components/courses/exams";
 import "@/components/courses/course-cards.css";
 import api from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -23,14 +24,17 @@ interface ClassItem { id: string; name: string; order?: number; _count?: { subje
 export default function CoursesClassGridPage() {
   const { isAuthenticated } = useAuth();
   const [classes, setClasses] = useState<ClassItem[]>([]);
+  const [exams, setExams] = useState<ExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const load = useCallback(async () => {
     setLoading(true);
     setError(false);
     try {
-      const { data } = await api.get("/courses/classes");
-      setClasses(Array.isArray(data.data) ? data.data : []);
+      // The exam row is extra: if it can't load, the classes still show.
+      const [classRes, examRes] = await Promise.all([api.get("/courses/classes"), api.get("/courses/exams").catch(() => null)]);
+      setClasses(Array.isArray(classRes.data.data) ? classRes.data.data : []);
+      setExams(Array.isArray(examRes?.data?.data) ? examRes.data.data : []);
     } catch { setError(true); }
     finally { setLoading(false); }
   }, []);
@@ -42,12 +46,23 @@ export default function CoursesClassGridPage() {
         <div>
           <span className="learn-eyebrow"><span /> THE LEARNING LIBRARY</span>
           <h1>Big ideas.<br /><em>Made beautifully clear.</em></h1>
-          <p>Discover the science behind your everyday world. Choose your class, follow your curiosity, and start connecting the dots.</p>
+          <p>Discover the science behind your everyday world. Choose your entrance exam or your class, follow your curiosity, and start connecting the dots.</p>
         </div>
-        <div className="learn-header-note"><BookOpen size={20} /><strong>Your next discovery<br />starts here.</strong><span>CLASS 9 — 12</span></div>
+        <div className="learn-header-note"><BookOpen size={20} /><strong>Your next discovery<br />starts here.</strong><span>JEE · NEET · CLASS 9 — 12</span></div>
       </header>
+      {(loading || exams.length > 0) && <section className="learn-section" aria-labelledby="choose-exam">
+        <div className="learn-section-heading"><div><span className="learn-step">01 / COMPETITIVE EXAMS</span><h2 id="choose-exam">Preparing for JEE or NEET?</h2></div></div>
+        {loading ? <div className="learn-exam-grid" role="status" aria-label="Loading exams">{[0, 1].map(i => <div key={i} className="learn-class-card learn-exam-card learn-skeleton" />)}</div>
+          : <div className="learn-exam-grid">{exams.map((exam) => {
+            const look = examLook(exam.slug);
+            return <Link key={exam.slug} href={`/courses/exams/${exam.slug}`} className="learn-class-card learn-exam-card" style={{ ["--exam-accent" as string]: look.accent }}>
+              <div className="learn-class-art" aria-hidden="true"><span className="learn-orbit learn-orbit-one" /><span className="learn-orbit learn-orbit-two" /><span className="learn-orbit learn-orbit-three" /><span className="learn-orbit-core" /><span className="learn-exam-full">{exam.fullName}</span><span className="learn-class-number learn-exam-mark">{look.mark}</span></div>
+              <div className="learn-class-info"><div><h3>{exam.name}</h3><p>{exam.subjects.map((s) => s.name).join(" · ")} · {exam.chapterCount} chapters</p></div><span className="learn-arrow-circle"><ArrowUpRight size={19} /></span></div>
+            </Link>;
+          })}</div>}
+      </section>}
       <section className="learn-section" aria-labelledby="choose-class">
-        <div className="learn-section-heading"><div><span className="learn-step">01 / FIND YOUR STARTING POINT</span><h2 id="choose-class">Which class are you in?</h2></div><Link className="learn-text-link" href="/pricing">Explore plans <ArrowUpRight size={17} /></Link></div>
+        <div className="learn-section-heading"><div><span className="learn-step">{exams.length > 0 || loading ? "02" : "01"} / SCHOOL BOARD EDUCATION</span><h2 id="choose-class">Which class are you in?</h2></div><Link className="learn-text-link" href="/pricing">Explore plans <ArrowUpRight size={17} /></Link></div>
         {loading ? <div className="learn-class-grid" role="status" aria-label="Loading classes">{[0, 1, 2, 3].map(i => <div key={i} className="learn-class-card learn-skeleton" />)}</div>
           : error ? <div className="learn-empty" role="alert"><BookOpen /><h3>Let’s try that again.</h3><p>We couldn’t load the classes. Please check your connection and try again.</p><button className="learn-button" onClick={() => void load()}>Reload classes <ArrowRight size={16} /></button></div>
           : classes.length === 0 ? <div className="learn-empty"><BookOpen /><h3>A new chapter is on its way.</h3><p>Classes will appear here as they become available. Explore a free demo below.</p></div>
@@ -60,7 +75,7 @@ export default function CoursesClassGridPage() {
           })}</div>}
       </section>
       <section className="learn-section" aria-labelledby="sample-resources">
-        <div className="learn-section-heading"><div><span className="learn-step">02 / A TASTE OF WHAT’S INSIDE</span><h2 id="sample-resources">A different way to understand.</h2></div><Link className="learn-text-link" href="/demo">All free demos <ArrowUpRight size={17} /></Link></div>
+        <div className="learn-section-heading"><div><span className="learn-step">{exams.length > 0 || loading ? "03" : "02"} / A TASTE OF WHAT’S INSIDE</span><h2 id="sample-resources">A different way to understand.</h2></div><Link className="learn-text-link" href="/demo">All free demos <ArrowUpRight size={17} /></Link></div>
         <div className={`cx-grid${demos.length === 6 ? " cx-grid-6" : ""}`}>
           {demos.map((d, i) => (
             <Link key={d.href} href={d.href} className={`cx-card${i === 0 ? " cx-card-feature" : ""}`} style={{ ["--cx-accent" as string]: d.accent }}>
