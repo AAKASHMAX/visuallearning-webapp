@@ -9,33 +9,41 @@ import {
   MonitorPlay,
   Sparkles,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "@/lib/api";
+import { DEMO_CHAPTER_ID } from "../_components/demo-resource-viewer";
 
 type DemoVideo = {
   title: string;
-  klass: string;
-  subject: string;
-  chapter: string;
   vimeoId: string;
+  duration?: string | null;
 };
 
-// Real 3D animated lessons (Hindi) from Class 12 Physics — Chapter 1:
-// Electric Charges and Fields.
-const videos: DemoVideo[] = [
-  { title: "Electric charges", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182881776" },
-  { title: "Conservation of charge", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182892651" },
-  { title: "Coulomb's law", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182902747" },
-  { title: "Coulomb's law in vector form", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182902820" },
-  { title: "Superposition principle", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182902852" },
-  { title: "Electric field & field lines", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182902894" },
-  { title: "Electric dipole", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182902972" },
-  { title: "Torque on a dipole", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182957820" },
-  { title: "Electric flux", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182958103" },
-  { title: "Gauss's theorem", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182958272" },
-  { title: "Field due to an infinitely long straight wire", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182958407" },
-  { title: "Uniformly charged infinite plane sheet", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182958529" },
-  { title: "Uniformly charged thin spherical shell", klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields", vimeoId: "1182958652" },
+const SAMPLE = { klass: "Class 12", subject: "Physics", chapter: "Electric Charges and Fields" };
+
+// The new (Advanced) 3D lessons, in Hindi, of Class 12 Physics, Chapter 1: Electric Charges and Fields.
+// The page loads the chapter's current Advanced list from the API (Chapter 1 is free, so no login is
+// needed), so a re-published lesson shows up by itself; this copy (2026-11-30) shows until then, or if
+// the list can't load.
+const FALLBACK: DemoVideo[] = [
+  { title: "Electric Charge", vimeoId: "1241989512", duration: "8:46" },
+  { title: "Conductors and Insulators", vimeoId: "1241989663", duration: "5:23" },
+  { title: "Basic Properties of Electric Charge", vimeoId: "1241989762", duration: "11:54" },
+  { title: "Coulomb's Law", vimeoId: "1241989956", duration: "19:50" },
+  { title: "Forces between Multiple Charges", vimeoId: "1241990226", duration: "12:18" },
+  { title: "Electric Field", vimeoId: "1241990387", duration: "17:20" },
+  { title: "Electric Field Lines", vimeoId: "1241990619", duration: "6:40" },
+  { title: "Electric Flux", vimeoId: "1241990779", duration: "6:31" },
+  { title: "Electric Dipole", vimeoId: "1241990952", duration: "11:30" },
+  { title: "Dipole in a Uniform External Field", vimeoId: "1241991089", duration: "6:57" },
+  { title: "Continuous Charge Distribution", vimeoId: "1241991245", duration: "5:39" },
+  { title: "Gauss's Law", vimeoId: "1241991355", duration: "8:30" },
+  { title: "Field due to an Infinitely Long Straight Wire", vimeoId: "1241991490", duration: "8:02" },
+  { title: "Field due to a Uniformly Charged Infinite Plane Sheet", vimeoId: "1241991623", duration: "7:23" },
+  { title: "Field due to a Uniformly Charged Thin Spherical Shell", vimeoId: "1241991764", duration: "6:52" },
 ];
+
+type ApiVideo = { title: string; vimeoVideoId?: string | null; duration?: string | null; level?: string; type?: string; order?: number };
 
 function embedUrl(vimeoId: string, autoplay: boolean) {
   const base = `https://player.vimeo.com/video/${vimeoId}`;
@@ -44,10 +52,23 @@ function embedUrl(vimeoId: string, autoplay: boolean) {
 }
 
 export default function DemoVideoPage() {
+  const [videos, setVideos] = useState<DemoVideo[]>(FALLBACK);
   const [activeIndex, setActiveIndex] = useState(0);
   // Don't autoplay on first paint; only after the user picks a lesson.
   const [started, setStarted] = useState(false);
-  const active = videos[activeIndex];
+  const active = videos[Math.min(activeIndex, videos.length - 1)];
+
+  useEffect(() => {
+    let alive = true;
+    api.get(`/courses/chapters/${DEMO_CHAPTER_ID}/videos`, { params: { language: "all" } }).then(({ data }) => {
+      const list: DemoVideo[] = ((data?.data?.videos || []) as ApiVideo[])
+        .filter((v) => v.level === "ADVANCED" && v.type !== "LECTURE_VIDEO" && /^\d{6,}$/.test(String(v.vimeoVideoId || "")))
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map((v) => ({ title: v.title, vimeoId: String(v.vimeoVideoId), duration: v.duration }));
+      if (alive && list.length > 0) setVideos(list);
+    }).catch(() => { /* keep the built-in list */ });
+    return () => { alive = false; };
+  }, []);
 
   const selectVideo = (index: number) => {
     setActiveIndex(index);
@@ -75,6 +96,7 @@ export default function DemoVideoPage() {
         <p className="max-w-2xl text-sm leading-relaxed text-text-muted sm:text-base">
           Experience science like never before with immersive 3D animations that make complex concepts crystal clear.
         </p>
+        <span className="text-xs font-bold text-violet-400">Sample: {SAMPLE.klass} {SAMPLE.subject} · {SAMPLE.chapter} · our new Advanced lessons</span>
       </div>
 
       <div className="flex flex-col gap-6 lg:flex-row">
@@ -104,7 +126,7 @@ export default function DemoVideoPage() {
             </h2>
             <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-text-muted">
               <GraduationCap className="h-3.5 w-3.5" />
-              {active.klass} · {active.subject} · {active.chapter}
+              {SAMPLE.klass} · {SAMPLE.subject} · {SAMPLE.chapter}{active.duration ? ` · ${active.duration}` : ""}
             </p>
           </div>
         </div>
@@ -117,7 +139,7 @@ export default function DemoVideoPage() {
                 <BookOpen className="h-4 w-4 text-violet-400" />
                 Sample Lessons
               </h3>
-              <p className="mt-1 text-xs text-text-muted">{videos.length} animated videos · Hindi</p>
+              <p className="mt-1 text-xs text-text-muted">{videos.length} new Advanced 3D lessons · Hindi</p>
             </div>
             <div className="flex max-h-[60vh] flex-col divide-y divide-card-border overflow-y-auto">
               {videos.map((v, i) => {
@@ -144,7 +166,7 @@ export default function DemoVideoPage() {
                         {v.title}
                       </p>
                       <p className="truncate text-[11px] text-text-muted">
-                        {v.klass} · {v.subject}
+                        {SAMPLE.klass} · {SAMPLE.subject}{v.duration ? ` · ${v.duration}` : ""}
                       </p>
                     </div>
                   </button>

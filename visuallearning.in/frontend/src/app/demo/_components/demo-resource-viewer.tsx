@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
  * content on the public demo pages, by kind. Ch1 is the free first chapter,
  * so the public API returns its content without login.
  */
-const DEMO_CHAPTER_ID = "cmmos51yc0001uuz8ecig0bew"; // production chapter id
+export const DEMO_CHAPTER_ID = "cmmos51yc0001uuz8ecig0bew"; // production chapter id
 
-export type DemoKind = "notes" | "ncert" | "pyq" | "ppt" | "quiz";
+export type DemoKind = "notes" | "ncert" | "pyq" | "quiz";
 
 type NoteDoc = {
   id: string;
@@ -52,8 +52,7 @@ function hasTerm(title: string, term: string) {
 function pickNote(notes: NoteDoc[], kind: DemoKind): NoteDoc | null {
   if (kind === "ncert") return notes.find((n) => hasTerm(n.title, "ncert")) || null;
   if (kind === "pyq") return notes.find((n) => hasTerm(n.title, "pyq") || hasTerm(n.title, "previous year")) || null;
-  if (kind === "ppt") return notes.find((n) => hasTerm(n.title, "ppt") || hasTerm(n.title, "presentation")) || null;
-  // Main notes: exclude the specialised note types.
+  // Main notes: exclude the specialised note types (the chapter still has an old PPT document).
   const excluded = ["ppt", "presentation", "pyq", "previous year", "important", "ncert", "question"];
   return notes.find((n) => !excluded.some((t) => hasTerm(n.title, t))) || null;
 }
