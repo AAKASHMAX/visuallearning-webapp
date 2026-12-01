@@ -6,6 +6,8 @@ import { ArrowRight, ArrowUpRight, BookOpen, Sparkles } from "lucide-react";
 import { DownloadAppBanner } from "@/components/home/download-app-banner";
 import { ContentArt } from "@/components/courses/course-art";
 import { examLook, type ExamSummary } from "@/components/courses/exams";
+import { CourseCardActions, CourseTrailerModal } from "@/components/courses/course-trailer";
+import { classTrailer, examTrailer, type CourseTrailer } from "@/components/courses/trailers";
 import "@/components/courses/course-cards.css";
 import api from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -27,6 +29,8 @@ export default function CoursesClassGridPage() {
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [playing, setPlaying] = useState<CourseTrailer | null>(null);
+  const closeTrailer = useCallback(() => setPlaying(null), []);
   const load = useCallback(async () => {
     setLoading(true);
     setError(false);
@@ -55,10 +59,13 @@ export default function CoursesClassGridPage() {
         {loading ? <div className="learn-exam-grid" role="status" aria-label="Loading exams">{[0, 1].map(i => <div key={i} className="learn-class-card learn-exam-card learn-skeleton" />)}</div>
           : <div className="learn-exam-grid">{exams.map((exam) => {
             const look = examLook(exam.slug);
-            return <Link key={exam.slug} href={`/courses/exams/${exam.slug}`} className="learn-class-card learn-exam-card" style={{ ["--exam-accent" as string]: look.accent }}>
+            const trailer = examTrailer(exam.slug);
+            const card = <Link key={exam.slug} href={`/courses/exams/${exam.slug}`} className="learn-class-card learn-exam-card" style={{ ["--exam-accent" as string]: look.accent }}>
               <div className="learn-class-art" aria-hidden="true"><span className="learn-orbit learn-orbit-one" /><span className="learn-orbit learn-orbit-two" /><span className="learn-orbit learn-orbit-three" /><span className="learn-orbit-core" /><span className="learn-exam-full">{exam.fullName}</span><span className="learn-class-number learn-exam-mark">{look.mark}</span></div>
               <div className="learn-class-info"><div><h3>{exam.name}</h3><p>{exam.subjects.map((s) => s.name).join(" · ")} · {exam.chapterCount} chapters</p></div><span className="learn-arrow-circle"><ArrowUpRight size={19} /></span></div>
             </Link>;
+            // With a trailer, the card and its footer (Watch trailer · Brochure) share one frame.
+            return trailer ? <div key={exam.slug} className="learn-card-wrap learn-exam-wrap" style={{ ["--exam-accent" as string]: look.accent }}>{card}<CourseCardActions trailer={trailer} onPlay={setPlaying} /></div> : card;
           })}</div>}
       </section>}
       <section className="learn-section" aria-labelledby="choose-class">
@@ -68,10 +75,12 @@ export default function CoursesClassGridPage() {
           : classes.length === 0 ? <div className="learn-empty"><BookOpen /><h3>A new chapter is on its way.</h3><p>Classes will appear here as they become available. Explore a free demo below.</p></div>
           : <div className="learn-class-grid">{classes.map((cls, i) => {
             const number = cls.name.match(/\d+/)?.[0];
-            return <Link key={cls.id} href={`/courses/${cls.id}`} className={`learn-class-card learn-tone-${i % 4}`}>
+            const trailer = classTrailer(cls.name);
+            const card = <Link key={cls.id} href={`/courses/${cls.id}`} className={`learn-class-card learn-tone-${i % 4}`}>
               <div className="learn-class-art" aria-hidden="true"><span className="learn-orbit learn-orbit-one" /><span className="learn-orbit learn-orbit-two" /><span className="learn-orbit learn-orbit-three" /><span className="learn-orbit-core" /><span className="learn-class-number">{number?.padStart(2, "0") || String(i + 1).padStart(2, "0")}</span></div>
               <div className="learn-class-info"><div><h3>{cls.name}</h3><p>{cls._count?.subjects ?? 0} subjects to explore</p></div><span className="learn-arrow-circle"><ArrowUpRight size={19} /></span></div>
             </Link>;
+            return trailer ? <div key={cls.id} className="learn-card-wrap">{card}<CourseCardActions trailer={trailer} onPlay={setPlaying} /></div> : card;
           })}</div>}
       </section>
       <section className="learn-section" aria-labelledby="sample-resources">
@@ -92,6 +101,7 @@ export default function CoursesClassGridPage() {
       </section>
       <div className="learn-discovery-banner"><span className="learn-banner-icon"><Sparkles size={25} /></span><div><h2>Small steps. Real understanding.</h2><p>{isAuthenticated ? "Find your active classes and keep your learning journey going." : "Create a free account to read notes, practise questions, and discover more."}</p></div><Link href={isAuthenticated ? "/dashboard" : "/auth/signup"} className="learn-button learn-button-light">{isAuthenticated ? "Your learning space" : "Start learning"} <ArrowUpRight size={17} /></Link></div>
       <div className="learn-app-banner"><DownloadAppBanner /></div>
+      <CourseTrailerModal trailer={playing} onClose={closeTrailer} />
     </div>
   );
 }

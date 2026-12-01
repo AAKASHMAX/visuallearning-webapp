@@ -28,3 +28,6 @@ npm-debug.log*
 
 # Docker volumes
 postgres_data/
+
+# Local API keys (Vimeo, Google AI Studio) - never commit
+API/
