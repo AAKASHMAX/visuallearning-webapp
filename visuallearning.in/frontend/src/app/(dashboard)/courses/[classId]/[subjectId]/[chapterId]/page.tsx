@@ -29,11 +29,23 @@ import { Video, Note, Question } from "@/types";
 import { useLanguage } from "@/lib/language";
 
 type Tab = "advanced" | "basic" | "notes" | "quiz" | "quiz_active";
+type Level = "advanced" | "basic";
 
 // Every 3D video comes in two versions: Basic (the original) and Advanced (its new, more detailed version).
 const isAdvanced = (v: Video) => v.level === "ADVANCED";
+const levelOf = (v: Video): Level => (isAdvanced(v) ? "advanced" : "basic");
+const LEVEL_LABEL: Record<Level, string> = { advanced: "Advanced", basic: "Basic" };
 
 const LANG_LABEL: Record<string, string> = { HINDI: "Hinglish", ENGLISH: "English" };
+const langLabel = (lang: string) => LANG_LABEL[lang] ?? lang.charAt(0) + lang.slice(1).toLowerCase();
+
+// The language a version's videos are listed in: the student's own when that version has videos in it, else the
+// one it does have (Hinglish first). So the list switches language by itself: Advanced videos are made in Hinglish
+// only so far, and open in Hinglish even for a student who chose English, while Basic stays in English.
+function listLanguage(videos: Video[], preferred: string): string {
+  if (videos.some((v) => v.language === preferred)) return preferred;
+  return videos.find((v) => v.language === "HINDI")?.language ?? videos[0]?.language ?? preferred;
+}
 
 export default function UnifiedChapterPage() {
   const params = useParams();
@@ -96,21 +108,25 @@ export default function UnifiedChapterPage() {
         ]);
   
         // Lecture videos are not offered, so they are never listed or played.
-        const videoList = (videosRes.data.data.videos || []).filter((v: Video) => v.type !== "LECTURE_VIDEO");
+        const videoList: Video[] = (videosRes.data.data.videos || []).filter((v: Video) => v.type !== "LECTURE_VIDEO");
         setAllVideos(videoList);
         setNotes(notesRes.data.data.notes || notesRes.data.data || []);
         const quizData = quizRes.data.data;
         setQuestions(quizData.questions || quizData || []);
         setQuizLocked(quizData.locked || false);
 
-        // Initial Video Selection — honour the saved language preference, and open
-        // on Advanced when the chapter has it in that language.
+        // Initial video, in the saved language where the chapter has it: open on Advanced when it is in that
+        // language, else on Basic when that is; with neither, on the version the chapter has (Advanced first),
+        // in the language it comes in.
         const initialLang = (typeof window !== "undefined" && localStorage.getItem("vl_language")) || "HINDI";
-        const startTab: Tab = videoList.some((v: Video) => isAdvanced(v) && v.language === initialLang) ? "advanced" : "basic";
+        const advanced = videoList.filter(isAdvanced);
+        const basic = videoList.filter((v) => !isAdvanced(v));
+        const hasLang = (list: Video[]) => list.some((v) => v.language === initialLang);
+        const startTab: Level = hasLang(advanced) ? "advanced" : hasLang(basic) ? "basic" : advanced.length ? "advanced" : "basic";
         setActiveTab(startTab);
-        const tabVideos = videoList.filter((v: Video) => isAdvanced(v) === (startTab === "advanced"));
-        const firstVideo = tabVideos.find((v: Video) => v.language === initialLang) || tabVideos[0] || videoList[0];
-        if (firstVideo) setSelectedVideo(firstVideo);
+        const startList = startTab === "advanced" ? advanced : basic;
+        const startLang = listLanguage(startList, initialLang);
+        setSelectedVideo(startList.find((v) => v.language === startLang) ?? null);
         
       } catch (err) {
         setLoadError(true);
@@ -121,12 +137,20 @@ export default function UnifiedChapterPage() {
     fetchData();
   }, [chapterId, subjectId, reloadKey]);
 
-  // The chapter's videos in the chosen language, per version; the list shows the active tab's.
-  const advancedVideos = allVideos.filter((v) => v.language === language && isAdvanced(v));
-  const basicVideos = allVideos.filter((v) => v.language === language && !isAdvanced(v));
+  // Each version is listed in the chosen language when it has videos in it, else in the language it does have,
+  // so a tab never looks empty just because of the language. The list shows the active tab's.
+  const advancedAll = allVideos.filter(isAdvanced);
+  const basicAll = allVideos.filter((v) => !isAdvanced(v));
+  const advancedLang = listLanguage(advancedAll, language);
+  const basicLang = listLanguage(basicAll, language);
+  const advancedVideos = advancedAll.filter((v) => v.language === advancedLang);
+  const basicVideos = basicAll.filter((v) => v.language === basicLang);
   const videoTab = activeTab === "advanced" || activeTab === "basic";
   const shownVideos = activeTab === "advanced" ? advancedVideos : basicVideos;
-  const hasAdvanced = allVideos.some(isAdvanced);
+  const shownLang = activeTab === "advanced" ? advancedLang : basicLang;
+  // The player's language switch offers the languages of the playing video's version.
+  const playerLevel: Level = selectedVideo ? levelOf(selectedVideo) : activeTab === "advanced" ? "advanced" : "basic";
+  const playerLangs = new Set((playerLevel === "advanced" ? advancedAll : basicAll).map((v) => v.language));
 
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
@@ -136,13 +160,13 @@ export default function UnifiedChapterPage() {
 
   // Ask before switching, since this changes the default language for every chapter.
   const requestLanguage = (lang: string) => {
-    if (lang !== language) setPendingLang(lang);
+    if (lang !== selectedVideo?.language && playerLangs.has(lang)) setPendingLang(lang);
   };
   const confirmLanguage = () => {
     if (!pendingLang) return;
     setLanguage(pendingLang); // persists as the new default
-    // Re-select the first video of the current tab in the new language.
-    const list = allVideos.filter((v) => v.language === pendingLang && isAdvanced(v) === (activeTab === "advanced"));
+    // Re-select the first video of the playing version in the new language.
+    const list = (playerLevel === "advanced" ? advancedAll : basicAll).filter((v) => v.language === pendingLang);
     if (list.length) setSelectedVideo(list[0]);
     setPendingLang(null);
   };
@@ -202,19 +226,24 @@ export default function UnifiedChapterPage() {
                     </span>
                     {selectedVideo.title}
                   </h3>
-                  <div className="learn-language-switch">
-                    <button
-                      onClick={() => requestLanguage("HINDI")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${language === "HINDI" ? "bg-primary text-white" : "bg-white text-text-muted hover:bg-surface"}`}
-                    >
-                      Hinglish
-                    </button>
-                    <button
-                      onClick={() => requestLanguage("ENGLISH")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${language === "ENGLISH" ? "bg-primary text-white" : "bg-white text-text-muted hover:bg-surface"}`}
-                    >
-                      English
-                    </button>
+                  {/* Shows the playing video's language; a language that version isn't made in is greyed out. */}
+                  <div className="learn-language-switch" role="group" aria-label="Video language">
+                    {["HINDI", "ENGLISH"].map((lang) => {
+                      const on = selectedVideo.language === lang;
+                      const available = playerLangs.has(lang);
+                      return (
+                        <button
+                          key={lang}
+                          onClick={() => requestLanguage(lang)}
+                          disabled={!available}
+                          aria-pressed={on}
+                          title={available ? undefined : `${LEVEL_LABEL[playerLevel]} videos are only in ${langLabel(selectedVideo.language)} for now`}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${on ? "bg-primary text-white" : available ? "bg-white text-text-muted hover:bg-surface" : "bg-white text-text-muted cursor-not-allowed opacity-40"}`}
+                        >
+                          {langLabel(lang)}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
                 <div className="bg-black relative aspect-video">
@@ -272,12 +301,21 @@ export default function UnifiedChapterPage() {
             ))}
           </div>
 
+          {/* The list switched language by itself: this version isn't made in the student's language yet. */}
+          {videoTab && shownVideos.length > 0 && shownLang !== language && (
+            <p className="learn-language-note">
+              <Globe size={14} aria-hidden="true" />
+              <span>{activeTab === "advanced" ? "Advanced" : "Basic"} videos are only in {langLabel(shownLang)} for now.</span>
+            </p>
+          )}
+
           <div className="learn-lesson-list">
-            {/* 3D videos: the active tab's version */}
+            {/* 3D videos: the active tab's version. A tab is empty only when the chapter has no videos of that
+                version in any language. */}
             {videoTab && (
               <>
                 {shownVideos.length === 0 ? (
-                  activeTab === "advanced" && !hasAdvanced ? (
+                  activeTab === "advanced" ? (
                     <div className="text-center py-12 bg-white rounded-xl border border-dashed border-card-border">
                       <Sparkles className="w-8 h-8 text-primary-light mx-auto mb-2" />
                       <p className="text-sm text-text-muted">The Advanced version of this chapter is on its way.</p>
@@ -290,13 +328,12 @@ export default function UnifiedChapterPage() {
                   ) : (
                     <div className="text-center py-12 bg-white rounded-xl border border-dashed border-card-border">
                       <Play className="w-8 h-8 text-primary-light mx-auto mb-2" />
-                      <p className="text-sm text-text-muted">Coming soon in {language === "HINDI" ? "Hinglish" : "English"}</p>
-                      <button
-                        onClick={() => requestLanguage(language === "HINDI" ? "ENGLISH" : "HINDI")}
-                        className="text-xs text-primary font-bold mt-2 hover:underline"
-                      >
-                        Switch to {language === "HINDI" ? "English" : "Hinglish"}
-                      </button>
+                      <p className="text-sm text-text-muted">{advancedVideos.length > 0 ? "This chapter has Advanced videos only." : "Videos for this chapter are coming soon."}</p>
+                      {advancedVideos.length > 0 && (
+                        <button onClick={() => handleTabChange("advanced")} className="text-xs text-primary font-bold mt-2 hover:underline">
+                          Watch the Advanced videos
+                        </button>
+                      )}
                     </div>
                   )
                 ) : (
@@ -519,10 +556,11 @@ export default function UnifiedChapterPage() {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent/10">
               <Globe className="h-7 w-7 text-primary" />
             </div>
-            <h3 id="lesson-language-title" className="text-lg font-bold text-heading">Switch to {LANG_LABEL[pendingLang]}?</h3>
+            <h3 id="lesson-language-title" className="text-lg font-bold text-heading">Switch to {langLabel(pendingLang)}?</h3>
             <p className="mt-2 text-sm text-text-muted">
-              This will set <span className="font-bold text-heading">{LANG_LABEL[pendingLang]}</span> as your
-              default language, and every chapter will open in it. You can change it anytime from the sidebar.
+              This will set <span className="font-bold text-heading">{langLabel(pendingLang)}</span> as your
+              default language, and every chapter will open in it wherever its videos come in {langLabel(pendingLang)}.
+              You can change it anytime from the sidebar.
             </p>
             <div className="mt-6 flex gap-2">
               <button

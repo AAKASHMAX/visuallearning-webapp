@@ -359,3 +359,8 @@
 @keyframes trailer-modal-in { from { opacity:0; } to { opacity:1; } }
 @media(max-width:600px) { .trailer-modal { padding:12px; } .trailer-modal-head { padding:12px 14px; } .trailer-modal-head h3 { font-size:16px; } .trailer-modal-foot { flex-direction:column; align-items:stretch; padding:12px 14px 14px; } .trailer-modal-foot p { display:none; } }
 @media(prefers-reduced-motion:reduce) { .learn-card-wrap,.trailer-modal { transition:none; animation:none; } .learn-card-wrap:hover { transform:none; } }
+
+/* Chapter page: the note above a video list that switched language by itself (that version isn't made in the
+   student's language yet, e.g. Advanced videos are Hinglish only). */
+.learn-language-note { display:flex; align-items:center; gap:8px; margin:-6px 0 12px; padding:8px 11px; border:1px solid #2a3060; border-radius:10px; background:#151a3d; color:#94a3b8; font-size:11.5px; line-height:1.45; }
+.learn-language-note svg { flex-shrink:0; color:#00d4ff; }
