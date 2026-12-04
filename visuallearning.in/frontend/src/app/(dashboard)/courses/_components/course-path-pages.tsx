@@ -757,6 +757,6 @@ function ChapterGrid({
       ? `/courses/${chapter.classId}/${chapter.subjectId}/${chapter.id}?tab=videos&returnTo=${encodeURIComponent(returnTo)}`
       : `/courses/resource-viewer/${chapter.classId}/${chapter.subjectId}/${chapter.id}?type=${contentSlug}&returnTo=${encodeURIComponent(returnTo)}`;
     const count = chapterContentCount(chapter, contentSlug);
-    return <AnimatedChapterCard key={`${chapter.subjectId}-${chapter.id}`} href={href} name={chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} description={`${chapter.className} · ${chapter.subjectName}`} resourceLabel={`${count} resources`} />;
+    return <AnimatedChapterCard key={`${chapter.subjectId}-${chapter.id}`} chapterId={chapter.id} href={href} name={chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} description={`${chapter.className} · ${chapter.subjectName}`} resourceLabel={`${count} resources`} />;
   })}</div>;
 }

@@ -224,7 +224,7 @@ export default function CourseContentPage({ params }: { params: { courseId: stri
 
                 {/* Chapters Grid — screenshot-style centered cards with gradients */}
                 <div className="physics-chapter-grid">
-                  {subject.chapters.map((chapter: any, index: number) => <AnimatedChapterCard key={chapter.id} name={chapter.title || chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} href={`/courses/${chapter.classId}/${chapter.subjectId}/${chapter.id}?fromCourse=${courseId}`} resourceLabel={`${chapter.contentCount?.videos || 0} videos · ${chapter.contentCount?.notes || 0} notes`} />)}
+                  {subject.chapters.map((chapter: any, index: number) => <AnimatedChapterCard key={chapter.id} chapterId={chapter.id} name={chapter.title || chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} href={`/courses/${chapter.classId}/${chapter.subjectId}/${chapter.id}?fromCourse=${courseId}`} resourceLabel={`${chapter.contentCount?.videos || 0} videos · ${chapter.contentCount?.notes || 0} notes`} />)}
                 </div>
               </div>
             );

@@ -430,7 +430,7 @@ export default function CourseDetailsPage({ params }: { params: { courseId: stri
                         <h3 className="text-xl font-bold text-gray-800">{subject.name}</h3>
                       </div>
                       <div className="physics-chapter-grid physics-chapter-grid-compact">
-                        {subject.chapters.map((chapter: any, index: number) => <AnimatedChapterCard key={chapter.id} name={chapter.title || chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} description={chapter.desc} href={`/courses/${chapter.classId}/${chapter.subjectId}/${chapter.id}?fromDetails=${courseId}`} />)}
+                        {subject.chapters.map((chapter: any, index: number) => <AnimatedChapterCard key={chapter.id} chapterId={chapter.id} name={chapter.title || chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} description={chapter.desc} href={`/courses/${chapter.classId}/${chapter.subjectId}/${chapter.id}?fromDetails=${courseId}`} />)}
                       </div>
                     </div>
                   );

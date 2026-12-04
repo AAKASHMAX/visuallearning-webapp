@@ -364,3 +364,25 @@
    student's language yet, e.g. Advanced videos are Hinglish only). */
 .learn-language-note { display:flex; align-items:center; gap:8px; margin:-6px 0 12px; padding:8px 11px; border:1px solid #2a3060; border-radius:10px; background:#151a3d; color:#94a3b8; font-size:11.5px; line-height:1.45; }
 .learn-language-note svg { flex-shrink:0; color:#00d4ff; }
+
+/* Chapters not in the CBSE syllabus (old-syllabus chapters still on the site, list in components/courses/syllabus.ts):
+   the card is marked and opens a warning first; the chapter's own pages show a label. */
+.physics-chapter-card.is-off-syllabus { width:100%; font:inherit; color:inherit; cursor:pointer; border-style:dashed; border-color:#f59e0b55; }
+.physics-chapter-card.is-off-syllabus .physics-chapter-visual { opacity:.55; }
+.physics-chapter-card.is-off-syllabus:hover { border-color:#f59e0b; background:#1c2252; }
+.physics-chapter-count.physics-chapter-syllabus { width:fit-content; margin-left:auto; margin-right:auto; padding:4px 10px; border:1px solid #f59e0b55; border-radius:999px; background:#f59e0b17; color:#fbbf24; font-weight:600; }
+.learn-syllabus-tag { display:inline-flex; align-items:center; gap:6px; width:fit-content; margin:2px 0 10px; padding:4px 10px; border:1px solid #f59e0b55; border-radius:999px; background:#f59e0b17; color:#fbbf24; font-size:11px; font-weight:600; letter-spacing:0; text-transform:none; white-space:nowrap; }
+.learn-viewer-breadcrumb .learn-syllabus-tag { margin:0; padding:2px 8px; font-size:10px; flex-shrink:0; }
+.syllabus-modal { position:fixed; inset:0; z-index:140; display:flex; align-items:center; justify-content:center; padding:16px; background:#050815cc; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.syllabus-modal-box { width:100%; max-width:400px; padding:26px 24px 22px; border:1px solid #2a3060; border-radius:18px; background:#151a3d; color:#e2e8f0; text-align:center; box-shadow:0 24px 60px #00000080; }
+.syllabus-modal-icon { display:inline-flex; align-items:center; justify-content:center; width:54px; height:54px; margin-bottom:14px; border-radius:50%; background:#f59e0b1f; color:#fbbf24; }
+.syllabus-modal-box h3 { margin:0; color:#fff; font-size:18px; font-weight:700; }
+.syllabus-modal-box p { margin:10px 0 0; color:#94a3b8; font-size:13.5px; line-height:1.6; }
+.syllabus-modal-box p b { color:#e2e8f0; font-weight:600; }
+.syllabus-modal-actions { display:flex; gap:8px; margin-top:20px; }
+.syllabus-modal-actions>* { flex:1; display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; transition:background .15s,border-color .15s; }
+.syllabus-modal-primary { border:1px solid #00d4ff; background:#00d4ff; color:#050815; }
+.syllabus-modal-primary:hover { background:#33ddff; }
+.syllabus-modal-secondary { border:1px solid #2a3060; background:transparent; color:#e2e8f0; }
+.syllabus-modal-secondary:hover { border-color:#f59e0b; background:#1a1f4a; }
+.syllabus-modal-actions>*:focus-visible { outline:2px solid #e2e8f0; outline-offset:2px; }

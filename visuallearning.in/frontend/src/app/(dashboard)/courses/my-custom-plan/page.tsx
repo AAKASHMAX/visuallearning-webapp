@@ -125,7 +125,7 @@ export default function MyCustomPlan() {
                   </div>
                   
                   <div className="physics-chapter-grid">
-                    {sub.chapters?.map((chapter: any, index: number) => <AnimatedChapterCard key={chapter.id} name={chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} href={`/courses/${cls.id}/${sub.id}/${chapter.id}`} resourceLabel="Explore chapter" />)}
+                    {sub.chapters?.map((chapter: any, index: number) => <AnimatedChapterCard key={chapter.id} chapterId={chapter.id} name={chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} href={`/courses/${cls.id}/${sub.id}/${chapter.id}`} resourceLabel="Explore chapter" />)}
                   </div>
                 </div>
               );

@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import api from "@/lib/api";
 import { DownloadPdfButton } from "@/components/notes/download-pdf";
+import { SyllabusGate, SyllabusTag } from "@/components/courses/syllabus-warning";
 import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/loading";
 import { cn } from "@/lib/utils";
@@ -356,7 +357,10 @@ export function ResourceViewerPage({
         </Link>
         <span className="text-gray-300">|</span>
         <h1 className="min-w-0 truncate text-sm font-black text-heading">{chapterInfo.chapterName}</h1>
+        <SyllabusTag chapterId={chapterId} />
       </div>
+      {/* A chapter that is not in the CBSE syllabus warns first (once per visit). */}
+      <SyllabusGate chapterId={chapterId} chapterName={chapterInfo.chapterName} backHref={backHref} />
 
       {isComingSoonResource ? (
         <ComingSoonResourcePanel meta={meta} />

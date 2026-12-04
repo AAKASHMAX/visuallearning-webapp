@@ -72,7 +72,7 @@ export default function ChapterListPage() {
     <header className="learn-lesson-header"><div><span className="learn-eyebrow"><span /> {className} / {subjectName}</span><h1>{label}</h1><p>{chapters.length} chapters · Choose a chapter to start exploring.</p></div></header>
     {chapters.length === 0 ? <div className="learn-empty"><BookOpen /><h3>Chapters are on the way.</h3><p>New learning resources will appear here as they become available.</p></div> : <div className="physics-chapter-grid">{chapters.map((chapter, index) => {
       const count = chapter.counts?.[contentType] ?? 0;
-      return <AnimatedChapterCard key={chapter.id} name={chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} href={chapterHref(classId, subjectId, chapter.id, contentType)} resourceLabel={`${count} ${contentType === "animation" ? "videos" : "resources"}`} disabled={count === 0} />;
+      return <AnimatedChapterCard key={chapter.id} chapterId={chapter.id} name={chapter.name} order={chapter.order || index + 1} animationKey={chapter.animationKey} href={chapterHref(classId, subjectId, chapter.id, contentType)} resourceLabel={`${count} ${contentType === "animation" ? "videos" : "resources"}`} disabled={count === 0} />;
     })}</div>}
   </div>;
 }

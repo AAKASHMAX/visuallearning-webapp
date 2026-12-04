@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { Video, Note, Question } from "@/types";
 import { useLanguage } from "@/lib/language";
+import { SyllabusGate, SyllabusTag } from "@/components/courses/syllabus-warning";
 
 type Tab = "advanced" | "basic" | "notes" | "quiz" | "quiz_active";
 type Level = "advanced" | "basic";
@@ -208,7 +209,7 @@ export default function UnifiedChapterPage() {
 
       <header className="learn-lesson-header">
         <Link href={backUrl} className="learn-text-link"><ArrowLeft size={16} /> Back to chapters</Link>
-        <div><span className="learn-eyebrow"><span /> {className} / {subjectName}</span><h1>{chapterName}</h1><p>Give this idea a little space. Watch, pause, and make the connections.</p></div>
+        <div><span className="learn-eyebrow"><span /> {className} / {subjectName}</span><h1>{chapterName}</h1><SyllabusTag chapterId={chapterId} /><p>Give this idea a little space. Watch, pause, and make the connections.</p></div>
       </header>
 
       {/* Lesson player with a chapter playlist alongside it. */}
@@ -548,6 +549,9 @@ export default function UnifiedChapterPage() {
           </div>
         </div>
       )}
+
+      {/* A chapter that is not in the CBSE syllabus warns first (once per visit). */}
+      <SyllabusGate chapterId={chapterId} chapterName={chapterName} backHref={backUrl} />
 
       {/* Language switch confirmation */}
       {pendingLang && (
