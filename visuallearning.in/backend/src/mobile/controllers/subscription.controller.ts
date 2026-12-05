@@ -1,10 +1,11 @@
 import { Request, Response } from "express";
 import { prisma } from "../../config/prisma";
-import { config } from "../../config";
-import { createOrder, verifySignature } from "../../services/razorpay";
+import { createOrder, fetchOrder, verifySignature } from "../../services/razorpay";
 import { getTrialConfig } from "../../services/trial.service";
 import { recordAffiliateCommission } from "../../services/affiliate.service";
 import { mobileSuccess, mobileError } from "../utils/response";
+import { EXAM_PLAN_KEYS } from "../../services/plans.service";
+import { cacheInvalidate } from "../../utils/cache";
 
 // Feature list per plan type (same as webapp)
 const featureMap: Record<string, string[]> = {
@@ -70,38 +71,6 @@ async function validateCoupon(code: string, planKey?: string): Promise<{ valid: 
     return { valid: false, discountPercent: 0, message: "This coupon is not valid for the selected plan", applicablePlans: plans };
   }
   return { valid: true, discountPercent: coupon.discountPercent, message: "Coupon applied", applicablePlans: plans };
-}
-
-// Helper: get plan config from settings DB, fallback to hardcoded config
-async function getPlanConfig(planKey: string): Promise<{ monthlyAmount: number; yearlyAmount: number; durationMonthly: number; durationYearly: number; label: string; classSelection: number; amount?: number; duration?: number }> {
-  // Free trial: admin-controlled price/duration, all classes, every billing cycle
-  // resolves to the same short window so it can never be sold as a yearly plan.
-  if (planKey === "TRIAL") {
-    const t = await getTrialConfig();
-    return {
-      monthlyAmount: 0, quarterlyAmount: 0, yearlyAmount: 0,
-      durationMonthly: t.durationDays, durationQuarterly: t.durationDays, durationYearly: t.durationDays,
-      label: t.label, classSelection: 0,
-    } as any;
-  }
-  // Class-count plans (Single/Dual/Full) resolve first, with admin overrides.
-  const classPlans = await resolveClassPlans();
-  if (classPlans[planKey]) return classPlans[planKey];
-  const setting = await prisma.setting.findUnique({ where: { key: "plans_config" } });
-  if (setting) {
-    const plans = JSON.parse(setting.value);
-    if (plans[planKey]) return plans[planKey];
-  }
-  const fallback = config.plans[planKey as keyof typeof config.plans];
-  if (!fallback) return { monthlyAmount: 0, yearlyAmount: 0, durationMonthly: 30, durationYearly: 365, label: planKey, classSelection: 0 };
-  return { 
-    monthlyAmount: fallback.monthlyAmount, 
-    yearlyAmount: fallback.yearlyAmount, 
-    durationMonthly: fallback.durationMonthly, 
-    durationYearly: fallback.durationYearly, 
-    label: fallback.label, 
-    classSelection: 0 
-  };
 }
 
 // GET /api/subscription-plan — list plans with features, classSelection, classes (matches webapp)
@@ -264,6 +233,50 @@ export async function getUserSubscription(req: Request, res: Response) {
   }
 }
 
+// The plans sold in the app: the class plans the admin has switched on. (The exam plans are sold on the website.)
+async function appPlan(planKey: string): Promise<any | null> {
+  if (!CLASS_PLAN_ORDER.includes(planKey)) return null;
+  const plan = (await resolveClassPlans())[planKey];
+  return plan && plan.enabled !== false ? plan : null;
+}
+
+type Cycle = "monthly" | "quarterly" | "yearly";
+const toCycle = (value: unknown): Cycle => (value === "monthly" || value === "quarterly" ? value : "yearly");
+
+/** Price an app order: the class plan's price for the billing cycle, less the coupon. Returns the reason when it
+ *  can't be bought as asked. */
+async function priceAppOrder(planKey: string, cycle: Cycle, classesAccess: unknown, couponCode?: string): Promise<{ error: string } | { classes: string[]; coupon: string | null; originalAmount: number; couponDiscount: number; amount: number }> {
+  const planConfig = await appPlan(planKey);
+  if (!planConfig) return { error: "This plan is not available" };
+
+  // Validate classesAccess based on plan's classSelection
+  let classes: string[] = [];
+  if (planConfig.classSelection > 0) {
+    classes = Array.isArray(classesAccess) ? Array.from(new Set(classesAccess.map(String))) : [];
+    if (classes.length !== planConfig.classSelection) return { error: `This plan requires exactly ${planConfig.classSelection} class(es)` };
+    const validClassCount = await prisma.class.count({ where: { id: { in: classes } } });
+    if (validClassCount !== classes.length) return { error: "Invalid class selection" };
+  }
+
+  let amount = amountForCycle(planConfig, cycle);
+  // A billing cycle with no price set is not on sale.
+  if (!(amount > 0)) return { error: "This plan is not available for this billing period" };
+  const originalAmount = amount;
+  let couponDiscount = 0;
+  let coupon: string | null = null;
+  if (couponCode) {
+    const couponResult = await validateCoupon(couponCode, planKey);
+    if (!couponResult.valid) return { error: couponResult.message };
+    coupon = String(couponCode).toUpperCase();
+    couponDiscount = Math.round(amount * couponResult.discountPercent / 100);
+    amount -= couponDiscount;
+  }
+  // Downloads are included with every subscription — add-on removed.
+  // Ensure minimum amount (Razorpay requires at least 100 paise = Rs 1)
+  if (amount < 100) amount = 100;
+  return { classes, coupon, originalAmount, couponDiscount, amount };
+}
+
 // POST /api/subscription-plan/generate-order-id — create Razorpay order
 export async function generateOrderId(req: Request, res: Response) {
   try {
@@ -273,38 +286,25 @@ export async function generateOrderId(req: Request, res: Response) {
     const planKey = plan_key || plan_id || plan;
     if (!planKey) return mobileError(res, "Plan is required", 400);
 
-    const planConfig = await getPlanConfig(planKey);
-    if (!planConfig) return mobileError(res, "Invalid plan", 400);
-
     // The trial is free — it never goes through Razorpay. See startTrial().
     if (planKey === "TRIAL") return mobileError(res, "The free trial does not require payment", 400);
 
-    // Validate classesAccess based on plan's classSelection
-    if (planConfig.classSelection > 0) {
-      if (!classesAccess || classesAccess.length !== planConfig.classSelection) {
-        return mobileError(res, `This plan requires exactly ${planConfig.classSelection} class(es)`, 400);
-      }
-    }
-
-    const cycle = req.body.billingCycle || "yearly";
-    let amount = amountForCycle(planConfig, cycle);
-
-    let couponDiscount = 0;
-
-    // Apply coupon if provided
-    if (couponCode) {
-      const couponResult = await validateCoupon(couponCode, planKey);
-      if (!couponResult.valid) return mobileError(res, couponResult.message, 400);
-      couponDiscount = Math.round(amount * couponResult.discountPercent / 100);
-      amount -= couponDiscount;
-    }
-
-    // Downloads are included with every subscription — add-on removed.
-    // Ensure minimum amount (Razorpay requires at least 100 paise = Rs 1)
-    if (amount < 100) amount = 100;
+    const cycle = toCycle(req.body.billingCycle);
+    const priced = await priceAppOrder(planKey, cycle, classesAccess, couponCode);
+    if ("error" in priced) return mobileError(res, priced.error, 400);
 
     const receipt = `vl_${req.user.id.slice(-8)}_${Date.now()}`;
-    const order = await createOrder(amount, "INR", receipt);
+    // The order keeps what it buys, so purchasePlan grants exactly that.
+    const order = await createOrder(priced.amount, "INR", receipt, {
+      user: req.user.id,
+      plan: planKey,
+      cycle,
+      classes: priced.classes.join(","),
+      subjects: "",
+      coupon: priced.coupon || "",
+      original: priced.originalAmount,
+      discount: priced.couponDiscount,
+    });
 
     return mobileSuccess(res, {
       id: order.id,
@@ -313,8 +313,8 @@ export async function generateOrderId(req: Request, res: Response) {
       currency: order.currency,
       plan_key: planKey,
       classesAccess,
-      originalAmount: amount + couponDiscount,
-      couponDiscount,
+      originalAmount: priced.originalAmount,
+      couponDiscount: priced.couponDiscount,
       couponCode,
       downloadAddon: true,
       addOnAmount: 0,
@@ -329,9 +329,9 @@ export async function generateOrderId(req: Request, res: Response) {
 export async function purchasePlan(req: Request, res: Response) {
   try {
     if (!req.user) return mobileError(res, "Authentication required", 401);
+    const userId = req.user.id;
 
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, plan_key, plan, classesAccess: reqClassesAccess, couponCode } = req.body;
-    const planKey = plan_key || plan;
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return mobileError(res, "Payment details required", 400);
@@ -340,56 +340,83 @@ export async function purchasePlan(req: Request, res: Response) {
     const isValid = verifySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature);
     if (!isValid) return mobileError(res, "Payment verification failed", 400);
 
-    // The trial is free — it never goes through Razorpay. See startTrial().
-    if (planKey === "TRIAL") return mobileError(res, "The free trial does not require payment", 400);
+    const activated = (sub: { id: string; plan: string; expiryDate: Date; classesAccess: string[] }) => ({
+      subscription_id: sub.id,
+      status: 1,
+      expiry_date: sub.expiryDate.toISOString(),
+      plan: sub.plan,
+      classesAccess: sub.classesAccess,
+      download_addon: 1,
+    });
 
-    const planConfig = await getPlanConfig(planKey);
-    const cycle = req.body.billingCycle || "yearly";
-    let amount = amountForCycle(planConfig, cycle);
-
-    let discountAmount = 0;
-
-    // Apply coupon discount
-    if (couponCode) {
-      const couponResult = await validateCoupon(couponCode, planKey);
-      if (couponResult.valid) {
-        const couponDisc = Math.round(amount * couponResult.discountPercent / 100);
-        discountAmount += couponDisc;
-        amount -= couponDisc;
-
-        // Increment coupon usage
-        await prisma.coupon.update({
-          where: { code: couponCode.toUpperCase() },
-          data: { usedCount: { increment: 1 } },
-        });
-      }
+    // One payment, one subscription: verifying it again returns the subscription it already made.
+    const existing = await prisma.subscription.findFirst({ where: { razorpayOrderId: razorpay_order_id } });
+    if (existing) {
+      if (existing.userId !== userId) return mobileError(res, "Payment verification failed", 400);
+      return mobileSuccess(res, activated(existing), "Payment verified and subscription activated");
     }
 
-    if (amount < 100) amount = 100;
+    // What was bought comes from the order this server priced, never from the request, so a payment for one
+    // plan can't be claimed as another.
+    const order = await fetchOrder(razorpay_order_id);
+    const notes = (order.notes || {}) as Record<string, string | number>;
+    const paid = Number(order.amount);
+    let planKey: string;
+    let cycle: Cycle;
+    let classes: string[];
+    let coupon: string | null;
+    let discountAmount: number;
+    if (notes.plan) {
+      if (String(notes.user || "") !== userId) return mobileError(res, "Payment verification failed", 400);
+      planKey = String(notes.plan);
+      // The app sells the class plans only; an order for another plan is verified by the website.
+      if (!CLASS_PLAN_ORDER.includes(planKey)) return mobileError(res, "Payment verification failed", 400);
+      cycle = toCycle(notes.cycle);
+      classes = String(notes.classes || "").split(",").filter(Boolean);
+      coupon = notes.coupon ? String(notes.coupon) : null;
+      discountAmount = Number(notes.discount) || 0;
+    } else {
+      // An order made before orders kept their terms: the plan in the request must cost what was paid.
+      planKey = plan_key || plan;
+      cycle = toCycle(req.body.billingCycle);
+      const priced = planKey === "TRIAL" ? null : await priceAppOrder(planKey, cycle, reqClassesAccess, couponCode);
+      if (!priced || "error" in priced || priced.amount !== paid) {
+        console.error(`Mobile purchasePlan: order ${razorpay_order_id} (${paid} paise) does not match plan ${planKey} (${cycle})`);
+        return mobileError(res, "This payment does not match the plan. Please contact support.", 400);
+      }
+      classes = priced.classes;
+      coupon = priced.coupon;
+      discountAmount = priced.couponDiscount;
+    }
 
-    const duration = durationForCycle(planConfig, cycle);
+    // Count the coupon's use (updateMany: no error if the coupon was deleted since the order).
+    if (coupon) {
+      await prisma.coupon.updateMany({ where: { code: coupon }, data: { usedCount: { increment: 1 } } });
+    }
 
+    const planConfig = (await resolveClassPlans())[planKey];
     const expiryDate = new Date();
-    expiryDate.setDate(expiryDate.getDate() + duration);
+    expiryDate.setDate(expiryDate.getDate() + durationForCycle(planConfig, cycle));
 
-    // Resolve classesAccess: if plan has classSelection > 0, use provided; otherwise grant all
+    // Resolve classesAccess: if plan has classSelection > 0, use the classes picked; otherwise grant all
     let resolvedClassesAccess: string[] = [];
     if (planConfig.classSelection > 0) {
-      resolvedClassesAccess = reqClassesAccess || [];
+      resolvedClassesAccess = classes;
     } else {
       const allClasses = await prisma.class.findMany({ select: { id: true } });
       resolvedClassesAccess = allClasses.map((c) => c.id);
     }
 
-    // Expire existing subscriptions
+    // Expire existing subscriptions (the app shows one plan at a time), but not an exam course (NEET, JEE Main)
+    // bought on the website.
     await prisma.subscription.updateMany({
-      where: { userId: req.user.id, status: "ACTIVE" },
+      where: { userId, status: "ACTIVE", plan: { notIn: EXAM_PLAN_KEYS } },
       data: { status: "EXPIRED" },
     });
 
     const subscription = await prisma.subscription.create({
       data: {
-        userId: req.user.id,
+        userId,
         plan: planKey,
         classesAccess: resolvedClassesAccess,
         expiryDate,
@@ -397,24 +424,20 @@ export async function purchasePlan(req: Request, res: Response) {
         razorpayOrderId: razorpay_order_id,
         razorpaySignature: razorpay_signature,
         status: "ACTIVE",
-        amount,
-        couponCode: couponCode ? couponCode.toUpperCase() : null,
+        amount: paid,
+        couponCode: coupon,
         discountAmount,
         downloadAddon: true,
       },
     });
 
+    // The website's access checks are cached for a minute.
+    cacheInvalidate(`access:${userId}:`);
+
     // Credit the affiliate if this sale used their referral code.
     await recordAffiliateCommission(subscription);
 
-    return mobileSuccess(res, {
-      subscription_id: subscription.id,
-      status: 1,
-      expiry_date: subscription.expiryDate.toISOString(),
-      plan: planKey,
-      classesAccess: resolvedClassesAccess,
-      download_addon: 1,
-    }, "Payment verified and subscription activated");
+    return mobileSuccess(res, activated(subscription), "Payment verified and subscription activated");
   } catch (e) {
     console.error("Mobile purchasePlan error:", e);
     return mobileError(res, "Payment verification failed");

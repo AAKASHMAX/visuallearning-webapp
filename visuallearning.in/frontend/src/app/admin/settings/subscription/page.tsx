@@ -8,8 +8,9 @@ import {
   CreditCard, Save, Plus, Trash2, X,
   Star, Zap, Crown, Layers, CheckCircle2,
   ToggleLeft, ToggleRight, Pencil, IndianRupee,
-  Atom, FlaskConical, Dna, Calculator, Sparkles
+  Atom, FlaskConical, Dna, Calculator, Sparkles, GraduationCap, ExternalLink
 } from "lucide-react";
+import Link from "next/link";
 
 interface PlanConfig {
   monthlyAmount: number;
@@ -23,9 +24,15 @@ interface PlanConfig {
   classSelection: number;
   unitType?: "fixed" | "class" | "subject";
   audience?: string;
+  /** Exam plans only: the exam course the plan sells ("neet", "jee-main"). */
+  exam?: string;
 }
 
-function getPlanTheme(key: string, label: string) {
+function getPlanTheme(key: string, label: string, exam?: string) {
+  if (exam === "neet")
+    return { grad: "from-emerald-500 to-teal-600", lightBg: "from-emerald-50 to-teal-50", border: "border-emerald-200", text: "text-emerald-700", Icon: GraduationCap };
+  if (exam)
+    return { grad: "from-amber-500 to-orange-600", lightBg: "from-amber-50 to-orange-50", border: "border-amber-200", text: "text-amber-700", Icon: GraduationCap };
   const k = (key + " " + label).toLowerCase();
   if (k.includes("student"))
     return { grad: "from-sky-500 to-cyan-600", lightBg: "from-sky-50 to-cyan-50", border: "border-sky-200", text: "text-sky-700", Icon: Star };
@@ -52,6 +59,9 @@ function subjectTheme(name: string) {
   if (n.includes("math"))      return { Icon: Calculator,   grad: "from-violet-400 to-purple-600", bg: "from-violet-50 to-purple-50", border: "border-violet-100", text: "text-violet-600" };
   return                              { Icon: Sparkles,     grad: "from-cyan-400 to-teal-500",    bg: "from-cyan-50 to-teal-50",   border: "border-cyan-100",   text: "text-cyan-600" };
 }
+
+// The exam courses the exam plans sell.
+const EXAM_NAMES: Record<string, string> = { neet: "NEET", "jee-main": "JEE Main" };
 
 function priceUnitText(plan: PlanConfig) {
   if (plan.unitType === "class") return "per selected class";
@@ -206,7 +216,7 @@ export default function SubscriptionSettingsPage() {
         {/* Plan cards grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {Object.entries(plansConfig).map(([key, plan]) => {
-            const theme = getPlanTheme(key, plan.label);
+            const theme = getPlanTheme(key, plan.label, plan.exam);
             const { Icon } = theme;
             const isFlexiLearn = (key + plan.label).toLowerCase().includes("flexi") || (key + plan.label).toLowerCase().includes("custom");
             return (
@@ -227,20 +237,39 @@ export default function SubscriptionSettingsPage() {
                     <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border ${plan.enabled ? "bg-white/20 text-white border-white/30" : "bg-black/20 text-white/50 border-white/10"}`}>
                       {plan.enabled ? "Active" : "Disabled"}
                     </span>
-                    <button onClick={() => removePlan(key)} className="w-7 h-7 flex items-center justify-center rounded-lg bg-white/10 hover:bg-red-500 text-white/60 hover:text-white transition-all">
+                    {/* An exam plan can be switched off, not deleted. */}
+                    {!plan.exam && <button onClick={() => removePlan(key)} className="w-7 h-7 flex items-center justify-center rounded-lg bg-white/10 hover:bg-red-500 text-white/60 hover:text-white transition-all">
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </button>}
                   </div>
                 </div>
 
                 {/* Card body */}
                 <div className="p-5 space-y-4">
+                  {plan.exam && !plan.enabled && (
+                    <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                      Not on sale yet. Set the prices, switch it on, then press Save All Plans.
+                    </p>
+                  )}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">Plan Name</label>
                       <input type="text" value={plan.label} onChange={(e) => updatePlan(key, "label", e.target.value)}
                         className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary/50" />
                     </div>
+                    {plan.exam ? (<>
+                    <div>
+                      <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">Course</label>
+                      <div className="flex items-center justify-between gap-2 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-gray-50 text-gray-700">
+                        <span className="font-bold truncate">{EXAM_NAMES[plan.exam] || plan.exam} exam</span>
+                        <Link href={`/courses/exams/${plan.exam}`} target="_blank" title="See the course" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline shrink-0">Chapters <ExternalLink className="w-3 h-3" /></Link>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">Classes</label>
+                      <div className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-gray-50 text-gray-700">Class 11 + 12 (nothing to pick)</div>
+                    </div>
+                    </>) : (<>
                     <div>
                       <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">Pricing Unit</label>
                       <select value={plan.unitType || "fixed"} onChange={(e) => updatePlan(key, "unitType", e.target.value)}
@@ -255,6 +284,7 @@ export default function SubscriptionSettingsPage() {
                       <input type="number" min={0} value={plan.classSelection} onChange={(e) => updatePlan(key, "classSelection", parseInt(e.target.value) || 0)}
                         className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-primary/50" />
                     </div>
+                    </>)}
                     <div>
                       <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">Monthly Price (₹)</label>
                       <div className="relative">

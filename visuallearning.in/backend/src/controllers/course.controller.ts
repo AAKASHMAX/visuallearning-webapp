@@ -6,6 +6,7 @@ import { success, error } from "../utils/apiResponse";
 import { cacheGet, cacheSet } from "../utils/cache";
 import { DOC_KIND_LABELS, docKind } from "../utils/doc-kind";
 import { attachmentHeader, stampForStudent, storedPdf, studentLabel } from "../services/note-download.service";
+import { examPlanAccess } from "../services/plans.service";
 
 const CACHE_TTL = 300; // 5 minutes for static content
 
@@ -189,10 +190,14 @@ async function checkClassAccess(userId: string, classId: string, subjectId?: str
     if (sub.plan === "NOTES_PLAN" && !forNotes) continue;
     const subjectsAccess = sub.subjectsAccess as string[];
     const classesAccess = sub.classesAccess as string[];
+    // An exam plan (NEET, JEE Main) opens the subjects of its exam as they are now, not as stored.
+    const exam = await examPlanAccess(sub.plan);
 
     let hasAccess = false;
 
-    if (subjectsAccess.length > 0) {
+    if (exam) {
+      hasAccess = subjectId ? exam.subjectIds.includes(subjectId) : exam.classIds.includes(classId);
+    } else if (subjectsAccess.length > 0) {
       hasAccess = subjectId ? subjectsAccess.includes(subjectId) : classesAccess.includes(classId);
     } else if (sub.courseId && chapterId) {
       const courseChapter = await prisma.courseChapter.findUnique({
@@ -486,7 +491,8 @@ export async function getBoardPapers(req: Request, res: Response) {
     if (isAdmin) {
       hasAccess = true;
     } else if (req.user) {
-      const result = await checkClassAccess(req.user.id, subject.class.id);
+      // By subject: board papers belong to one subject (an exam plan opens only its exam's subjects).
+      const result = await checkClassAccess(req.user.id, subject.class.id, subject.id);
       hasAccess = result.hasAccess;
     }
 

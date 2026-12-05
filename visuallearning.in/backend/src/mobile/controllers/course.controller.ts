@@ -1,6 +1,20 @@
 import { Request, Response } from "express";
 import { prisma } from "../../config/prisma";
 import { mobileSuccess, mobileError } from "../utils/response";
+import { examPlanAccess } from "../../services/plans.service";
+
+/** Can this user open a chapter of this class and subject? Any of their active plans counts: a class plan
+ *  opens its classes (none listed = every class), an exam plan (NEET, JEE Main) the subjects of its exam. */
+async function canOpenChapter(userId: string, classId: string, subjectId: string): Promise<boolean> {
+  const subs = await prisma.subscription.findMany({
+    where: { userId, status: "ACTIVE", expiryDate: { gt: new Date() } },
+  });
+  for (const sub of subs) {
+    const exam = await examPlanAccess(sub.plan);
+    if (exam ? exam.subjectIds.includes(subjectId) : sub.classesAccess.length === 0 || sub.classesAccess.includes(classId)) return true;
+  }
+  return false;
+}
 
 // In-memory cache for Vimeo thumbnails. oEmbed returns the CURRENT, content-hashed
 // thumbnail URL, so it reflects the latest thumbnail. Cached with a TTL so updated
@@ -144,12 +158,7 @@ export async function getVideoList(req: Request, res: Response) {
       if (req.user.role === "ADMIN") {
         hasAccess = true;
       } else {
-        const sub = await prisma.subscription.findFirst({
-          where: { userId: req.user.id, status: "ACTIVE", expiryDate: { gt: new Date() } },
-        });
-        if (sub) {
-          hasAccess = sub.classesAccess.length === 0 || sub.classesAccess.includes(chapter.subject.class.id);
-        }
+        hasAccess = await canOpenChapter(req.user.id, chapter.subject.class.id, chapter.subject.id);
       }
     }
 
@@ -383,12 +392,7 @@ export async function getQuizList(req: Request, res: Response) {
       if (req.user.role === "ADMIN") {
         hasAccess = true;
       } else {
-        const sub = await prisma.subscription.findFirst({
-          where: { userId: req.user.id, status: "ACTIVE", expiryDate: { gt: new Date() } },
-        });
-        if (sub) {
-          hasAccess = sub.classesAccess.length === 0 || sub.classesAccess.includes(chapter.subject.class.id);
-        }
+        hasAccess = await canOpenChapter(req.user.id, chapter.subject.class.id, chapter.subject.id);
       }
     }
 

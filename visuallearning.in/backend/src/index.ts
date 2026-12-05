@@ -21,11 +21,12 @@ import mobileRoutes from "./mobile/routes";
 import publicRoutes from "./routes/public.routes";
 import { ensureChapterSlugs } from "./services/public-links.service";
 import { prisma } from "./config/prisma";
+import { PLAN_KEYS } from "./services/plans.service";
 
-// The only offered plans are the three class-count plans.
-const KEEP_PLAN_KEYS = ["SINGLE_CLASS", "DUAL_CLASS", "FULL_ACCESS"];
+// The only offered plans: the class plans and the exam plans (services/plans.service.ts).
+const KEEP_PLAN_KEYS = PLAN_KEYS;
 
-// Self-heal plans_config on startup: keep only the three class plans (preserving
+// Self-heal plans_config on startup: keep only the offered plans (preserving
 // their admin-set prices) and drop any legacy keys, so retired plans can't
 // reappear in the admin panel or checkout.
 async function migratePlansConfig() {
@@ -43,7 +44,7 @@ async function migratePlansConfig() {
         update: { value: JSON.stringify(cleaned) },
         create: { key: "plans_config", value: JSON.stringify(cleaned) },
       });
-      console.log("✅ plans_config cleaned to Single / Dual / Full Access only");
+      console.log("✅ plans_config cleaned to the offered plans only");
     }
   } catch (e) {
     console.error("Plan config cleanup error:", e);

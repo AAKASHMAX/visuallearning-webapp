@@ -386,3 +386,16 @@
 .syllabus-modal-secondary { border:1px solid #2a3060; background:transparent; color:#e2e8f0; }
 .syllabus-modal-secondary:hover { border-color:#f59e0b; background:#1a1f4a; }
 .syllabus-modal-actions>*:focus-visible { outline:2px solid #e2e8f0; outline-offset:2px; }
+
+/* Pricing: the entrance-exam plans (NEET, JEE Main), each in its exam's colour (--exam-accent, set per card). */
+.learn-exam-plans { margin-top:44px; }
+.learn-exam-plan { scroll-margin-top:96px; border-color:var(--exam-line); }
+.learn-exam-mark { display:inline-flex; align-items:center; justify-content:center; min-width:45px; height:45px; padding:0 11px; border-radius:14px; border:1px solid var(--exam-line); background:var(--exam-soft); color:var(--exam-accent); font-size:12px; font-weight:800; letter-spacing:.08em; }
+.learn-exam-plan .learn-pill { color:var(--exam-accent); background:var(--exam-soft); }
+.learn-exam-plan .learn-plan-features svg { color:var(--exam-accent); }
+.learn-exam-plan-scope a { display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:650; color:var(--exam-accent); text-decoration:none; white-space:nowrap; }
+.learn-exam-plan-scope a:hover { text-decoration:underline; }
+.learn-exam-plan-scope a:focus-visible { outline:2px solid var(--exam-accent); outline-offset:3px; border-radius:4px; }
+.learn-exam-plan-scope p { font-size:10px; line-height:1.7; color:var(--learn-muted); }
+@media(max-width:767px) { .learn-exam-plans { margin-top:37px; } }
+.learn-exam-plan .learn-plan-features li.is-soon,.learn-exam-plan .learn-plan-features li.is-soon svg { color:var(--learn-muted); }

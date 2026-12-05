@@ -6,6 +6,7 @@ import { ArrowUpRight, BookOpen, Lock } from "lucide-react";
 import { PageLoader } from "@/components/ui/loading";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import api from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { ClassEmblem, SUBJECT_THEME, SubjectEmblem, subjectKind } from "@/components/courses/course-art";
 import { examLook, type ExamDetail } from "@/components/courses/exams";
 import "@/components/courses/course-cards.css";
@@ -16,9 +17,34 @@ export default function ExamSubjectsPage() {
   const examSlug = Array.isArray(params.examSlug) ? params.examSlug[0] : (params.examSlug as string);
   const [exam, setExam] = useState<ExamDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  // The exam's plan, while it is on sale and the student doesn't have it yet.
+  const [plan, setPlan] = useState<{ id: string; yearlyPrice?: number } | null>(null);
 
   useEffect(() => {
     api.get(`/courses/exams/${examSlug}`).then(({ data }) => setExam(data.data)).catch(() => setExam(null)).finally(() => setLoading(false));
+  }, [examSlug]);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const { data } = await api.get("/subscription/plans");
+        const found = ((data.data?.plans || []) as { id: string; exam?: string | null; yearlyPrice?: number }[]).find((p) => p.exam === examSlug);
+        if (!found) return;
+        useAuth.getState().hydrate();
+        if (useAuth.getState().isAuthenticated) {
+          const { data: mine } = await api.get("/subscription/my-subscription");
+          const subs = (Array.isArray(mine.data) ? mine.data : []) as { plan: string }[];
+          if (subs.some((s) => s.plan === found.id)) return;
+        }
+        if (live) setPlan(found);
+      } catch {
+        /* The page works without it. */
+      }
+    })();
+    return () => {
+      live = false;
+    };
   }, [examSlug]);
 
   if (loading) return <PageLoader />;
@@ -38,6 +64,13 @@ export default function ExamSubjectsPage() {
           <h1 className="cx-title">{exam.name}</h1>
           <p className="cx-tagline">{exam.tagline}</p>
           <p className="cx-exam-note">Every chapter follows the official {exam.syllabus}, taught with the Class 11 and 12 lessons.</p>
+          {plan && (
+            <Link className="cx-exam-plan" href={`/pricing#${exam.slug}`}>
+              Get the {exam.name} plan
+              {(plan.yearlyPrice || 0) > 0 && <small>₹{(plan.yearlyPrice || 0).toLocaleString("en-IN")} / year</small>}
+              <ArrowUpRight size={16} />
+            </Link>
+          )}
         </div>
         <div className="cx-hero-art">
           <ClassEmblem />

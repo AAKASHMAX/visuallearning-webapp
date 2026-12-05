@@ -26,6 +26,8 @@ interface PlanOption {
   durationYearly?: number;
   unitType?: "fixed" | "class" | "subject";
   audience?: string | null;
+  exam?: string | null;
+  examName?: string | null;
 }
 
 const professionalSubjects = [
@@ -373,7 +375,14 @@ export default function AdminSubscriptionsPage() {
                 className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none" />
             </div>
           </div>
-          {selectedGrantPlan?.unitType === "subject" ? (
+          {selectedGrantPlan?.exam ? (
+            <div className="mb-4">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Access</label>
+              <p className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
+                Class 11 + 12, every subject of the {selectedGrantPlan.examName || selectedGrantPlan.name} course. Nothing to pick.
+              </p>
+            </div>
+          ) : selectedGrantPlan?.unitType === "subject" ? (
             <div className="mb-4">
               <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Subject Access</label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">

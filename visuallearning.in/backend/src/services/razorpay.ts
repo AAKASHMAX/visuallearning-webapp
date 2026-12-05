@@ -17,12 +17,19 @@ function getRazorpay(): Razorpay {
   return razorpay;
 }
 
-export async function createOrder(amount: number, currency = "INR", receipt: string) {
+/** notes: what the order is for (plan, billing cycle, ...), kept by Razorpay with the order and read back when
+ *  the payment is verified. At most 15 notes of up to 256 characters each. */
+export async function createOrder(amount: number, currency = "INR", receipt: string, notes?: Record<string, string | number>) {
   return getRazorpay().orders.create({
     amount,
     currency,
     receipt,
+    ...(notes ? { notes } : {}),
   });
+}
+
+export async function fetchOrder(orderId: string) {
+  return getRazorpay().orders.fetch(orderId);
 }
 
 export function verifySignature(orderId: string, paymentId: string, signature: string): boolean {

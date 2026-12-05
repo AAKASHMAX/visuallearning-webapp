@@ -10,7 +10,13 @@ import type { ClassItem, Subscription } from "@/types";
 interface SubjectInfo { subjectId: string; subjectName: string; classId: string; className: string }
 interface PricingClass { id: string; name: string; subjects: { id: string; name: string }[] }
 function subjectTrackKey(name: string) { const n = name.toLowerCase(); return n.includes("chemistry") ? "chemistry" : n.includes("biology") ? "biology" : "physics"; }
+// The entrance-exam plans: each opens its exam course.
+const EXAM_PLANS: Record<string, { title: string; href: string }> = {
+  JEE_MAIN: { title: "JEE Main", href: "/courses/exams/jee-main" },
+  NEET: { title: "NEET", href: "/courses/exams/neet" },
+};
 function planMeta(plan: string) {
+  if (EXAM_PLANS[plan]) return { title: `${EXAM_PLANS[plan].title} course`, href: EXAM_PLANS[plan].href };
   const metadata: Record<string, { title: string; href: string }> = {
     STUDENTS_PLAN: { title: "Students plan", href: "/courses/students" },
     TEACHERS_PLAN: { title: "Teachers plan", href: "/courses/teachers" },
@@ -37,7 +43,7 @@ export default function DashboardPage() {
       const subs: Subscription[] = Array.isArray(subRes.data.data) ? subRes.data.data : [subRes.data.data].filter(Boolean);
       setSubscriptions(subs);
       setAllClasses(Array.isArray(classRes.data.data) ? classRes.data.data : []);
-      const subjectSubs = subs.filter(s => s.status === "ACTIVE" && s.subjectsAccess?.length > 0);
+      const subjectSubs = subs.filter(s => s.status === "ACTIVE" && s.subjectsAccess?.length > 0 && !EXAM_PLANS[s.plan]);
       if (subjectSubs.length) {
         const { data: pricingRes } = await api.get("/courses/pricing/subjects");
         const pricingClasses = (pricingRes.data || []) as PricingClass[];
@@ -71,12 +77,13 @@ function SubscriptionCard({ sub, subjects, allClasses }: { sub: Subscription; su
   const meta = planMeta(sub.plan);
   const daysLeft = Math.max(0, Math.ceil((new Date(sub.expiryDate).getTime() - Date.now()) / 86400000));
   const isProfessional = sub.plan === "PROFESSIONAL_PLAN";
-  const subjectPlan = sub.plan === "FLEXI_PLAN" || isProfessional || (sub.subjectsAccess?.length || 0) > 0;
+  const exam = EXAM_PLANS[sub.plan];
+  const subjectPlan = !exam && (sub.plan === "FLEXI_PLAN" || isProfessional || (sub.subjectsAccess?.length || 0) > 0);
   const visibleSubjects = isProfessional ? [...new Map(subjects.map(s => [subjectTrackKey(s.subjectName), s])).values()] : subjects;
   const classes = allClasses.filter(cls => !sub.classesAccess?.length || sub.classesAccess.includes(cls.id));
   const href = !subjectPlan && sub.course ? `/courses/view-course/${sub.course.slug}` : meta.href;
-  return <article className="learn-subscription-card"><div className="learn-subscription-heading"><span className="learn-resource-icon">{subjectPlan ? <Atom size={23} /> : <GraduationCap size={23} />}</span><span className="learn-status-dot">Active</span></div><span className="learn-step">{sub.plan.replace(/_/g, " ")}</span><h3>{!subjectPlan && sub.course ? sub.course.name : meta.title}</h3><div className="learn-subscription-expiry"><CalendarDays size={14} /><span>Until {new Date(sub.expiryDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span><strong>{daysLeft} days left</strong></div>
-    <div className="learn-subscription-resources">{subjectPlan ? visibleSubjects.length ? visibleSubjects.map(s => <Link key={s.subjectId} href={isProfessional ? `/courses/professional/${subjectTrackKey(s.subjectName)}` : `/courses/${s.classId}/${s.subjectId}`}><span><strong>{s.subjectName}</strong><small>{isProfessional ? "Professional subject" : s.className}</small></span><ChevronRight size={17} /></Link>) : <p>Your selected subjects are included in this plan.</p> : sub.course ? <p><Check size={16} /> Your assigned course is ready to explore.</p> : classes.map(cls => <Link key={cls.id} href={`/courses/${cls.id}`}><span><strong>{cls.name}</strong><small>Explore subjects & chapters</small></span><ChevronRight size={17} /></Link>)}</div>
+  return <article className="learn-subscription-card"><div className="learn-subscription-heading"><span className="learn-resource-icon">{subjectPlan || exam ? <Atom size={23} /> : <GraduationCap size={23} />}</span><span className="learn-status-dot">Active</span></div><span className="learn-step">{sub.plan.replace(/_/g, " ")}</span><h3>{!subjectPlan && sub.course ? sub.course.name : meta.title}</h3><div className="learn-subscription-expiry"><CalendarDays size={14} /><span>Until {new Date(sub.expiryDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span><strong>{daysLeft} days left</strong></div>
+    <div className="learn-subscription-resources">{exam ? <p><Check size={16} /> The Class 11 and 12 chapters of the {exam.title} syllabus.</p> : subjectPlan ? visibleSubjects.length ? visibleSubjects.map(s => <Link key={s.subjectId} href={isProfessional ? `/courses/professional/${subjectTrackKey(s.subjectName)}` : `/courses/${s.classId}/${s.subjectId}`}><span><strong>{s.subjectName}</strong><small>{isProfessional ? "Professional subject" : s.className}</small></span><ChevronRight size={17} /></Link>) : <p>Your selected subjects are included in this plan.</p> : sub.course ? <p><Check size={16} /> Your assigned course is ready to explore.</p> : classes.map(cls => <Link key={cls.id} href={`/courses/${cls.id}`}><span><strong>{cls.name}</strong><small>Explore subjects & chapters</small></span><ChevronRight size={17} /></Link>)}</div>
     <Link href={href} className="learn-button learn-button-outline">Enter your classroom <ArrowUpRight size={17} /></Link>
   </article>;
 }

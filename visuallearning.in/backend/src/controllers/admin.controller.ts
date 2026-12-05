@@ -6,6 +6,7 @@ import { config } from "../config";
 import { success, error } from "../utils/apiResponse";
 import { cacheInvalidate } from "../utils/cache";
 import { getTrialConfig, DEFAULT_TRIAL } from "../services/trial.service";
+import { examPlanAccess, loadPlans, mergePlanDefaults } from "../services/plans.service";
 import { syncLeadsToSheet } from "../services/leads-sync.service";
 
 // --- Cloudinary setup ---
@@ -575,10 +576,16 @@ export async function grantSubscription(req: Request, res: Response) {
 
     let assignedCourseId: string | null = course?.id || null;
     const planConfig = course ? null : await getAdminPlanConfig(resolvedPlan);
+    const examAccess = course ? null : await examPlanAccess(resolvedPlan);
 
     if (course) {
       resolvedClasses = Array.from(new Set(course.chapters.map((cc) => cc.chapter.subject.classId)));
       resolvedSubjects = Array.from(new Set(course.chapters.map((cc) => cc.chapter.subjectId)));
+    } else if (examAccess) {
+      // An exam plan (NEET, JEE Main): the subjects of its exam.
+      if (!examAccess.subjectIds.length) return error(res, "This exam course has no chapters yet", 400);
+      resolvedClasses = examAccess.classIds;
+      resolvedSubjects = examAccess.subjectIds;
     } else if (resolvedPlan === "FLEXI_PLAN") {
       if (resolvedSubjects.length > 0) {
         const subjects = await prisma.subject.findMany({
@@ -744,15 +751,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   }),
 };
 
-const AUDIENCE_PLAN_DEFAULTS: Record<string, any> = {
-  SINGLE_CLASS: { monthlyAmount: 19900, yearlyAmount: 149900, label: "Single Class", durationMonthly: 30, durationYearly: 365, enabled: true, classSelection: 1, unitType: "fixed" },
-  DUAL_CLASS: { monthlyAmount: 34900, yearlyAmount: 249900, label: "Dual Class", durationMonthly: 30, durationYearly: 365, enabled: true, classSelection: 2, unitType: "fixed" },
-  FULL_ACCESS: { monthlyAmount: 49900, yearlyAmount: 349900, label: "Full Access", durationMonthly: 30, durationYearly: 365, enabled: true, classSelection: 0, unitType: "fixed" },
-};
-
-function mergeAudiencePlanDefaults(plans: Record<string, any>) {
-  return { ...AUDIENCE_PLAN_DEFAULTS, ...plans };
-}
+// The plans and their defaults: services/plans.service.ts.
 
 function normalizeSubjectKeys(items: string[] = []) {
   const allowed = ["physics", "chemistry", "biology"];
@@ -781,9 +780,8 @@ async function resolveProfessionalSubjectAccess(items: string[] = []) {
 }
 
 async function getAdminPlanConfig(planKey: string): Promise<{ unitType?: "fixed" | "class" | "subject" } | null> {
-  const setting = await prisma.setting.findUnique({ where: { key: "plans_config" } });
-  const plans = setting ? mergeAudiencePlanDefaults(JSON.parse(setting.value)) : mergeAudiencePlanDefaults({});
-  return plans[planKey] || null;
+  const plans = await loadPlans();
+  return Object.prototype.hasOwnProperty.call(plans, planKey) ? plans[planKey] : null;
 }
 
 async function getSetting(key: string): Promise<string> {
@@ -801,7 +799,7 @@ export async function getSettings(_req: Request, res: Response) {
 
     return success(res, {
       enabledLanguages: JSON.parse(enabledLanguages),
-      plansConfig: mergeAudiencePlanDefaults(JSON.parse(plansConfig)),
+      plansConfig: mergePlanDefaults(JSON.parse(plansConfig)),
       contactInfo: JSON.parse(contactInfo),
     });
   } catch (e) {
@@ -993,7 +991,7 @@ export async function getPublicSettings(_req: Request, res: Response) {
       typeof l === "string" ? { key: l, label: l.charAt(0) + l.slice(1).toLowerCase() } : l
     );
 
-    const plans = mergeAudiencePlanDefaults(JSON.parse(plansConfig));
+    const plans = mergePlanDefaults(JSON.parse(plansConfig));
 
     // Only return enabled plans to the public
     const enabledPlans = Object.entries(plans)
